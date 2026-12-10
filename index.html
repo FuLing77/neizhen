@@ -1515,6 +1515,7 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
 
   /* ---------- 自测 ---------- */
   let quiz = { region: null, sel: new Set(), answered: false, score: store.get('quizScore', { ok: 0, all: 0 }) };
+  let focusYY = null, focusRegion = null;
   function pickQuiz() {
     const pool = REGIONS.filter(r => (r.m || []).length >= 1 && (r.m || []).length <= 6 && r.id !== 'body');
     quiz.region = pool[Math.floor(Math.random() * pool.length)];
@@ -1767,6 +1768,9 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
   function view63210(rid) {
     const r = rid ? RMAP[rid] : null;
     const ms = r ? (r.m || []) : [];
+    if (focusRegion !== rid) { focusYY = null; focusRegion = rid; }
+    const yyList = ['太阳', '少阳', '阳明', '太阴', '厥阴', '少阴'];
+    const msFocus = focusYY ? ms.filter(x => md(x.m) && md(x.m).yy === focusYY) : ms;
     const treat = treatFor(r);
     const ancMap = window.ANCHORS || {};
     const hints = (r && ms.length) ? ms.map(x => {
@@ -1804,7 +1808,7 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
     if (r) {
       const t = treatFor(r);
       const seen = new Set();
-      ms.forEach(x => {
+      msFocus.forEach(x => {
         const m = md(x.m);
         if (!m || m.type !== 'zheng' || !t) return;
         if (t.upIds && t.upIds.length) {
@@ -1830,7 +1834,12 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
 
     steps.push(`<div class="stepline"><div class="stepnum">1</div><div class="stepcard">
       <h4>阿是：在健侧同气区找，不在患处找</h4>
-      <p>${r ? `「${esc(r.name)}」属 <span class="hl">${esc(r.sj)}</span>，${treat ? `同气区在对侧（${esc(treat.why)}）——` + esc(treat.up) + (treat.dn !== treat.up ? ' 或 ' + esc(treat.dn) : '') + '。' : ''}` : '在同气区（对侧）的该经循行线上找。'}在该段的经络线上用不轻不重的力点按，找最酸麻胀痛的点；<b>不是</b>在患处附近按，也不必死守穴位、不做补泻。若第 6 步已选定某一条经，就只看那一条。</p>
+      <p>${r ? `「${esc(r.name)}」属 <span class="hl">${esc(r.sj)}</span>，${treat ? `同气区在对侧（${esc(treat.why)}）——` + esc(treat.up) + (treat.dn !== treat.up ? ' 或 ' + esc(treat.dn) : '') + '。' : ''}` : '在同气区（对侧）的该经循行线上找。'}在该段的经络线上用不轻不重的力点按，找最酸麻胀痛的点；<b>不是</b>在患处附近按，也不必死守穴位、不做补泻。</p>
+      ${r ? `<div class="muted" style="margin-top:10px">先选一条经，只看它的施术段：</div>
+      <div class="optrow" id="yyRow">
+        <button class="opt optsm ${!focusYY ? 'on' : ''}" data-yy="">全部</button>
+        ${yyList.map(y => `<button class="opt optsm ${focusYY === y ? 'on' : ''}" data-yy="${y}">${y}</button>`).join('')}
+      </div>` : ''}
       ${amsHtml ? `<div class="muted" style="margin-top:10px">施术段可参考穴位（对侧同气区，不是患处）：</div>${amsHtml}` : ''}
     </div></div>`);
 
@@ -2093,6 +2102,16 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
     if (q2) {
       q2.addEventListener('keydown', e => {
         if (e.key === 'Enter' && q2.value.trim()) location.hash = '#/search/' + encodeURIComponent(q2.value.trim());
+      });
+    }
+
+    const yyRow = $('#yyRow');
+    if (yyRow) {
+      yyRow.addEventListener('click', e => {
+        const b = e.target.closest('button[data-yy]');
+        if (!b) return;
+        focusYY = b.dataset.yy || null;
+        render();
       });
     }
 
