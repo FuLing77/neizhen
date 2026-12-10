@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E6">
+<meta name="description" content="内针寻经：按身体部位查经络，支持五官、会阴生殖等细分区，内置黄帝内针 63210 辨证思路。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="内针寻经">
+<title>内针寻经 · 按部位查经络</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>/* ============================================================
+   内针寻经 · 样式
+   纸本 / 朱砂 / 经络色
+   ============================================================ */
+:root{
+  --paper:#F5F0E6; --paper2:#FFFCF5; --ink:#2B2723; --ink2:#4A443C;
+  --muted:#857B6E; --line:#E4D9C6; --line2:#D6C8B2;
+  --accent:#9C2B22; --accent-soft:#F3E2DC; --gold:#B8893B;
+  --shadow:0 2px 10px rgba(80,60,30,.07), 0 10px 30px rgba(80,60,30,.05);
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 500px at 10% -5%, rgba(184,137,59,.07), transparent 60%),
+    radial-gradient(700px 500px at 110% 10%, rgba(156,43,34,.05), transparent 60%);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- 顶部 ---------- */
+.topbar{display:flex;align-items:center;gap:12px;padding:18px 2px 12px}
+.logo{
+  width:44px;height:44px;border-radius:12px;flex:none;
+  background:linear-gradient(145deg,#A93226,#7E1F18);
+  color:#F8E9D2;display:grid;place-items:center;
+  font-family:"Songti SC","Noto Serif SC",serif;font-weight:700;
+  font-size:15px;letter-spacing:1px;line-height:1.05;text-align:center;
+  box-shadow:0 4px 12px rgba(126,31,24,.25);
+}
+.logo span{display:block}
+.brand h1{font-size:19px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+.topbtn{margin-left:auto;display:flex;gap:8px}
+.iconbtn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper2);border:1px solid var(--line);color:var(--ink2);
+}
+.iconbtn:active{transform:scale(.95)}
+
+/* ---------- 搜索 ---------- */
+.searchwrap{position:sticky;top:0;z-index:20;padding:8px 0 10px;background:linear-gradient(var(--paper) 70%,rgba(245,240,230,.85))}
+.search{
+  display:flex;align-items:center;gap:9px;background:var(--paper2);
+  border:1px solid var(--line);border-radius:14px;padding:11px 14px;
+  box-shadow:var(--shadow);
+}
+.search svg{flex:none;opacity:.55}
+.search input{
+  border:0;outline:0;background:none;flex:1;font:inherit;color:var(--ink);
+  min-width:0;
+}
+.search input::placeholder{color:#A79C8C}
+
+/* ---------- 标签页 ---------- */
+.tabs{display:flex;gap:6px;background:#EDE5D6;border-radius:12px;padding:4px;margin:2px 0 14px}
+.tabs button{
+  flex:1;padding:8px 4px;border-radius:9px;font-size:13.5px;color:var(--muted);
+  font-weight:600;transition:.18s;
+}
+.tabs button.on{background:var(--paper2);color:var(--accent);box-shadow:0 1px 4px rgba(80,60,30,.1)}
+
+/* ---------- 人体图 ---------- */
+.mapcard{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:10px 10px 6px;margin-bottom:14px;overflow:hidden;
+}
+.maphead{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px}
+.maphead b{font-size:13.5px;font-weight:600;letter-spacing:.5px}
+.seg{display:flex;background:#EDE5D6;border-radius:9px;padding:3px;gap:2px}
+.seg button{padding:5px 12px;border-radius:7px;font-size:12px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--paper2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mapstage{position:relative;display:grid;place-items:center;min-height:330px}
+.mapstage svg{width:100%;max-width:280px;max-height:60vh;height:auto;display:block;overflow:visible}
+.zone{fill:transparent;stroke:transparent;stroke-width:1.5;cursor:pointer;transition:fill .15s;pointer-events:all}
+.zone:hover,.zone:focus{fill:rgba(156,43,34,.10);outline:none}
+.zone.hot{fill:rgba(156,43,34,.16)}
+.zone-label{font-size:8px;fill:#6B6154;pointer-events:none;font-weight:600}
+.figfill{fill:#EFE5D3}
+.figline{stroke:#DCCDB5;stroke-width:1;fill:none}
+
+/* ---------- 分区列表 ---------- */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.sec h2{font-size:15px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.sec span{font-size:11.5px;color:var(--muted)}
+.group{margin-bottom:12px}
+.gtitle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 2px 7px;letter-spacing:1px}
+.gtitle::after{content:"";flex:1;height:1px;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  padding:7px 13px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);
+  font-size:13.5px;color:var(--ink2);box-shadow:0 1px 2px rgba(80,60,30,.04);
+}
+.chip:active{transform:scale(.97);background:#FBF4E7}
+.chip.sm{font-size:12.5px;padding:5px 10px}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px 15px;margin-bottom:12px;
+}
+.card h3{margin:0 0 6px;font-size:15px}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* ---------- 部位页 ---------- */
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:14px 2px 4px;flex-wrap:wrap}
+.crumb b{color:var(--ink2);font-weight:600}
+.rhero{display:flex;align-items:flex-start;gap:12px;padding:6px 2px 12px}
+.rhero h1{font-size:25px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:2px;line-height:1.2}
+.rhero .aliases{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid;
+}
+.badge.up{color:#8A5A12;background:#FBF0DA;border-color:#EBD3A4}
+.badge.mid{color:#8C5A1E;background:#FAEBDC;border-color:#EDD0B0}
+.badge.down{color:#6B4436;background:#F4E4DA;border-color:#E3C6B5}
+.star{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--paper2);font-size:18px;color:#C9B79A}
+.star.on{color:var(--gold);border-color:#E8D3A8;background:#FFF8E9}
+
+.mcard{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:0;margin-bottom:12px;overflow:hidden;
+  display:flex;
+}
+.mbar{width:5px;flex:none}
+.mbody{padding:13px 14px 14px;flex:1;min-width:0}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mname{font-size:15.5px;font-weight:700;letter-spacing:.5px}
+.mtag{font-size:10.5px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
+.mseg{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.7}
+.pts{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.pt{font-size:11.5px;color:#5C5348;background:#F4ECDD;border:1px solid #E7DAC3;border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+.pt:hover{background:#EEDFC6}
+
+.note{
+  border-left:3px solid var(--gold);background:#FBF5E6;border-radius:0 10px 10px 0;
+  padding:10px 13px;font-size:13px;color:#5E523F;margin:2px 0 14px;
+}
+.note b{color:#7A5C1E}
+
+.subgrid{display:flex;flex-wrap:wrap;gap:8px}
+.subchip{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;
+  background:var(--paper2);border:1px solid var(--line);font-size:13px;
+}
+.subchip i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
+
+/* ---------- 经络页 ---------- */
+.mhero{display:flex;align-items:center;gap:14px;padding:10px 2px 14px}
+.mdot{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:.5px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.mhero h1{font-size:22px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.course{font-size:13.5px;color:var(--ink2);line-height:1.85}
+.pointlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.regionlist{display:flex;flex-direction:column;gap:1px}
+.regionrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.regionrow:last-child{border-bottom:0}
+.regionrow .nm{font-size:14px}
+.regionrow .sg{font-size:11.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 63210 ---------- */
+.stepline{display:flex;gap:10px;margin-bottom:10px}
+.stepnum{
+  width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:var(--accent);color:#FBEEDC;font-weight:800;font-size:15px;
+  box-shadow:0 3px 8px rgba(156,43,34,.22);
+}
+.stepnum.q{background:#8A7B63}
+.stepcard{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;flex:1}
+.stepcard h4{margin:0 0 4px;font-size:14.5px}
+.stepcard p{margin:0;font-size:13px;color:var(--ink2)}
+.stepcard .hl{color:var(--accent);font-weight:700}
+.optrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opt{
+  padding:7px 13px;border-radius:9px;border:1px solid var(--line2);background:#FBF6EC;
+  font-size:13px;font-weight:600;
+}
+.opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.optsm{padding:5px 10px;font-size:12px}
+
+/* ---------- 提示 / 空态 ---------- */
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:13.5px}
+.notice{font-size:11.5px;color:#8C8172;line-height:1.7;padding:16px 4px 0;text-align:center}
+.kbd{font-family:ui-monospace,monospace;background:#EDE3D2;border-radius:4px;padding:1px 4px;font-size:11px}
+
+/* ---------- 动画 ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view{animation:rise .22s ease both}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+
+/* 宽屏 */
+@media(min-width:620px){
+  .app{padding:0 24px 64px}
+  .rhero h1{font-size:29px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<noscript>需要启用 JavaScript 才能使用。</noscript>
+<script>/* ============================================================
+   内针寻经 · 数据层 1：经络
+   十二正经 + 任督二脉（附奇经八脉循行提示）
+   穴位按《针灸学》教材顺序，仅作“该经在此区经过哪些穴”的索引，
+   不替代教材定位。
+   ============================================================ */
+window.MERIDIANS = [
+  {
+    id: 'LU', name: '手太阴肺经', short: '肺经', type: 'zheng', yy: '太阴', hf: '手',
+    organ: '肺', pair: 'LI', color: '#5B9BD5',
+    course: '起于中焦，下络大肠，还循胃口，上膈属肺。从肺系横出腋下（中府、云门），沿上臂内侧前缘下行，经肘（尺泽）、前臂（孔最、列缺）、腕（太渊），止于拇指桡侧端（少商）。',
+    points: ['中府','云门','天府','侠白','尺泽','孔最','列缺','经渠','太渊','鱼际','少商']
+  },
+  {
+    id: 'LI', name: '手阳明大肠经', short: '大肠经', type: 'zheng', yy: '阳明', hf: '手',
+    organ: '大肠', pair: 'LU', color: '#2E75B6',
+    course: '起于食指桡侧端（商阳），沿食指桡侧上行，经合谷、阳溪、前臂外侧（偏历、手三里）、肘外侧（曲池）、上臂外侧（臂臑）、肩（肩髃），上颈（扶突），入下齿，环口，交人中，止于对侧鼻旁（迎香）。',
+    points: ['商阳','二间','三间','合谷','阳溪','偏历','温溜','下廉','上廉','手三里','曲池','肘髎','手五里','臂臑','肩髃','巨骨','天鼎','扶突','禾髎','迎香']
+  },
+  {
+    id: 'ST', name: '足阳明胃经', short: '胃经', type: 'zheng', yy: '阳明', hf: '足',
+    organ: '胃', pair: 'SP', color: '#E8A33D',
+    course: '起于鼻旁（承泣），下行经面（四白、巨髎、地仓、大迎、颊车）、下关、头维；下行颈（人迎、水突、气舍）、缺盆，入胸（气户…乳中…乳根），下行腹（不容…天枢…气冲），经大腿前（髀关、伏兔、梁丘）、膝（犊鼻、足三里）、小腿前外（上巨虚、丰隆）、踝（解溪）、足背（冲阳、陷谷、内庭），止于第二趾外侧端（厉兑）。',
+    points: ['承泣','四白','巨髎','地仓','大迎','颊车','下关','头维','人迎','水突','气舍','缺盆','气户','库房','屋翳','膺窗','乳中','乳根','不容','承满','梁门','关门','太乙','滑肉门','天枢','外陵','大巨','水道','归来','气冲','髀关','伏兔','阴市','梁丘','犊鼻','足三里','上巨虚','条口','下巨虚','丰隆','解溪','冲阳','陷谷','内庭','厉兑']
+  },
+  {
+    id: 'SP', name: '足太阴脾经', short: '脾经', type: 'zheng', yy: '太阴', hf: '足',
+    organ: '脾', pair: 'ST', color: '#C9A227',
+    course: '起于足大趾内侧端（隐白），沿足内侧（大都、太白、公孙）、内踝前（商丘）、小腿内侧（三阴交、地机、阴陵泉）、大腿内侧（血海、箕门），入腹（冲门、府舍、大横），属脾络胃，上膈，挟咽，连舌本散舌下；分支从胃上膈注心中。',
+    points: ['隐白','大都','太白','公孙','商丘','三阴交','漏谷','地机','阴陵泉','血海','箕门','冲门','府舍','腹结','大横','腹哀','食窦','天溪','胸乡','周荣','大包']
+  },
+  {
+    id: 'HT', name: '手少阴心经', short: '心经', type: 'zheng', yy: '少阴', hf: '手',
+    organ: '心', pair: 'SI', color: '#E05252',
+    course: '起于心中，属心系，下膈络小肠；分支从心系上挟咽，系目系；直行者从心系上肺，出腋下（极泉），沿上臂内侧后缘（青灵、少海）、前臂内侧后缘（灵道、通里、神门），入掌（少府），止于小指桡侧端（少冲）。',
+    points: ['极泉','青灵','少海','灵道','通里','阴郄','神门','少府','少冲']
+  },
+  {
+    id: 'SI', name: '手太阳小肠经', short: '小肠经', type: 'zheng', yy: '太阳', hf: '手',
+    organ: '小肠', pair: 'HT', color: '#B03A3A',
+    course: '起于小指尺侧端（少泽），沿手背尺侧（后溪、腕骨）、前臂外侧后缘（支正）、肘（小海）、上臂外侧后缘（肩贞），绕肩胛（天宗、秉风、曲垣），上颈（天窗、天容），上面颊（颧髎），入耳（听宫）。',
+    points: ['少泽','前谷','后溪','腕骨','阳谷','养老','支正','小海','肩贞','臑俞','天宗','秉风','曲垣','肩外俞','肩中俞','天窗','天容','颧髎','听宫']
+  },
+  {
+    id: 'BL', name: '足太阳膀胱经', short: '膀胱经', type: 'zheng', yy: '太阳', hf: '足',
+    organ: '膀胱', pair: 'KI', color: '#3B5BA5',
+    course: '起于目内眦（睛明），上额（攒竹、眉冲、曲差），交巅（通天），络脑，下项（天柱），挟脊（大杼…肾俞…白环俞），入腰骶（上髎…会阳），下臀（承扶）、大腿后（殷门）、腘（委中）、小腿后（承山、飞扬）、外踝后（昆仑、申脉）、足外侧（京骨、束骨），止于小趾外侧端（至阴）。',
+    points: ['睛明','攒竹','眉冲','曲差','五处','承光','通天','络却','玉枕','天柱','大杼','风门','肺俞','厥阴俞','心俞','督俞','膈俞','肝俞','胆俞','脾俞','胃俞','三焦俞','肾俞','气海俞','大肠俞','关元俞','小肠俞','膀胱俞','中膂俞','白环俞','上髎','次髎','中髎','下髎','会阳','附分','魄户','膏肓俞','神堂','譩譆','膈关','魂门','阳纲','意舍','胃仓','肓门','志室','胞肓','秩边','承扶','殷门','浮郄','委阳','委中','合阳','承筋','承山','飞扬','跗阳','昆仑','仆参','申脉','金门','京骨','束骨','足通谷','至阴']
+  },
+  {
+    id: 'KI', name: '足少阴肾经', short: '肾经', type: 'zheng', yy: '少阴', hf: '足',
+    organ: '肾', pair: 'BL', color: '#2E8B7F',
+    course: '起于足小趾下，斜走足心（涌泉），出然谷，经内踝后（太溪、照海、复溜），沿小腿内侧后缘（筑宾、阴谷）、大腿内侧后缘，贯脊属肾络膀胱；直行者上贯肝膈，入肺，循喉咙，挟舌本；分支从肺出络心，注胸中（俞府等）。',
+    points: ['涌泉','然谷','太溪','大钟','水泉','照海','复溜','交信','筑宾','阴谷','横骨','大赫','气穴','四满','中注','肓俞','商曲','石关','阴都','腹通谷','幽门','步廊','神封','灵墟','神藏','彧中','俞府']
+  },
+  {
+    id: 'PC', name: '手厥阴心包经', short: '心包经', type: 'zheng', yy: '厥阴', hf: '手',
+    organ: '心包', pair: 'TE', color: '#C060A0',
+    course: '起于胸中，属心包络，下膈历络三焦；分支从胸出胁，下腋（天池），沿上臂内侧中（天泉、曲泽）、前臂内侧中（郄门、间使、内关）、腕（大陵）、掌（劳宫），止于中指端（中冲）。',
+    points: ['天池','天泉','曲泽','郄门','间使','内关','大陵','劳宫','中冲']
+  },
+  {
+    id: 'TE', name: '手少阳三焦经', short: '三焦经', type: 'zheng', yy: '少阳', hf: '手',
+    organ: '三焦', pair: 'PC', color: '#7E57C2',
+    course: '起于无名指尺侧端（关冲），沿手背（液门、中渚）、腕（阳池）、前臂外侧（外关、支沟）、肘（天井）、上臂外侧（清冷渊、臑会），上肩（肩髎），入缺盆，络心包，下膈属三焦；分支上项（天牖），系耳后（翳风、瘈脉、颅息），出耳上（角孙），入耳（耳门），止于眉梢（丝竹空）。',
+    points: ['关冲','液门','中渚','阳池','外关','支沟','会宗','三阳络','四渎','天井','清冷渊','消泺','臑会','肩髎','天髎','天牖','翳风','瘈脉','颅息','角孙','耳门','耳和髎','丝竹空']
+  },
+  {
+    id: 'GB', name: '足少阳胆经', short: '胆经', type: 'zheng', yy: '少阳', hf: '足',
+    organ: '胆', pair: 'LR', color: '#4CAF7D',
+    course: '起于目外眦（瞳子髎），上头角（颔厌、悬颅、率谷）、耳后（完骨），下颈（风池），入缺盆；下胸胁（渊腋、日月、京门、带脉），经髋（环跳）、大腿外（风市、中渎）、膝外（阳陵泉）、小腿外（外丘、光明、悬钟）、外踝前（丘墟）、足背（足临泣、侠溪），止于第四趾外侧端（足窍阴）。',
+    points: ['瞳子髎','听会','上关','颔厌','悬颅','悬厘','曲鬓','率谷','天冲','浮白','头窍阴','完骨','本神','阳白','头临泣','目窗','正营','承灵','脑空','风池','肩井','渊腋','辄筋','日月','京门','带脉','五枢','维道','居髎','环跳','风市','中渎','膝阳关','阳陵泉','阳交','外丘','光明','阳辅','悬钟','丘墟','足临泣','地五会','侠溪','足窍阴']
+  },
+  {
+    id: 'LR', name: '足厥阴肝经', short: '肝经', type: 'zheng', yy: '厥阴', hf: '足',
+    organ: '肝', pair: 'GB', color: '#6B8E23',
+    course: '起于足大趾外侧端（大敦），沿足背（行间、太冲）、内踝前（中封）、小腿内侧（蠡沟、中都、曲泉）、大腿内侧（阴包、足五里、阴廉），绕阴器，抵小腹，挟胃属肝络胆，上贯膈，布胁肋（章门、期门），循喉咙之后，上入颃颡，连目系，上出额，与督脉会于巅。',
+    points: ['大敦','行间','太冲','中封','蠡沟','中都','膝关','曲泉','阴包','足五里','阴廉','急脉','章门','期门']
+  },
+  {
+    id: 'CV', name: '任脉', short: '任脉', type: 'qi', yy: '阴脉之海', hf: '正中',
+    organ: '—', pair: 'GV', color: '#8D6E63',
+    course: '起于胞中，下出会阴（会阴），上毛际，沿腹正中线（曲骨、关元、气海、神阙、中脘、膻中），上咽喉（廉泉），环唇，上颐循面入目；体表末穴承浆在颏唇沟。',
+    points: ['会阴','曲骨','中极','关元','石门','气海','阴交','神阙','水分','下脘','建里','中脘','上脘','巨阙','鸠尾','中庭','膻中','玉堂','紫宫','华盖','璇玑','天突','廉泉','承浆']
+  },
+  {
+    id: 'GV', name: '督脉', short: '督脉', type: 'qi', yy: '阳脉之海', hf: '正中',
+    organ: '—', pair: 'CV', color: '#546E7A',
+    course: '起于胞中，下出会阴，沿脊柱正中（长强、命门、至阳、大椎），上项（哑门、风府），入脑（脑户），上巅（百会），循额至鼻柱（神庭、素髎、水沟），止于上齿龈（龈交）。',
+    points: ['长强','腰俞','腰阳关','命门','悬枢','脊中','中枢','筋缩','至阳','灵台','神道','身柱','陶道','大椎','哑门','风府','脑户','强间','后顶','百会','前顶','囟会','上星','神庭','素髎','水沟','兑端','龈交']
+  },
+  /* —— 奇经八脉中的其余六脉：只列循行提示，用于部位提示 —— */
+  {
+    id: 'CHONG', name: '冲脉', short: '冲脉', type: 'qi', yy: '十二经之海', hf: '—',
+    organ: '—', pair: '', color: '#A1887F',
+    course: '起于胞中，下出会阴，沿腹两侧上行，与足少阴经并行，上至胸中，散于胸；分支上行至头面。',
+    points: []
+  },
+  {
+    id: 'DAI', name: '带脉', short: '带脉', type: 'qi', yy: '约束诸经', hf: '—',
+    organ: '—', pair: '', color: '#BCAAA4',
+    course: '起于季胁，环腰一周，如束带然，约束纵行诸经。',
+    points: ['带脉','五枢','维道']
+  },
+  {
+    id: 'YINWEI', name: '阴维脉', short: '阴维', type: 'qi', yy: '维络诸阴', hf: '—',
+    organ: '—', pair: 'YANGWEI', color: '#90A4AE',
+    course: '起于小腿内侧（筑宾），沿大腿内侧上行，入腹，与足太阴、厥阴会于府舍、期门，上胸膈，挟咽，与任脉会于天突、廉泉。',
+    points: []
+  },
+  {
+    id: 'YANGWEI', name: '阳维脉', short: '阳维', type: 'qi', yy: '维络诸阳', hf: '—',
+    organ: '—', pair: 'YINWEI', color: '#78909C',
+    course: '起于足跟外侧（金门），沿外踝上行，经小腿、大腿外侧，上胁肋，至肩，上颈，会于风池、哑门，上头侧，下额。',
+    points: []
+  },
+  {
+    id: 'YINQIAO', name: '阴跷脉', short: '阴跷', type: 'qi', yy: '主一身左右之阴', hf: '—',
+    organ: '—', pair: 'YANGQIAO', color: '#8FA8B8',
+    course: '起于足跟内侧（照海），沿内踝上行，经小腿、大腿内侧，上腹胸，入缺盆，上颈，至目内眦（睛明），合于太阳。',
+    points: []
+  },
+  {
+    id: 'YANGQIAO', name: '阳跷脉', short: '阳跷', type: 'qi', yy: '主一身左右之阳', hf: '—',
+    organ: '—', pair: 'YINQIAO', color: '#6E8CA0',
+    course: '起于足跟外侧（申脉），沿外踝上行，经小腿、大腿外侧，上胁，肩，颈外侧，上挟口角，至目内眦，合于太阳。',
+    points: []
+  }
+];
+window.MERIDIAN_MAP = Object.fromEntries(window.MERIDIANS.map(m => [m.id, m]));
+
+/* ------------------------------------------------------------
+   三焦定位点（老师“经络位置系列”的口径：每条经在肢体上取
+   上焦 / 中焦 / 下焦 三个定位点，三点连线即该经走行）
+   手经：上焦在腕、中焦在肘、下焦在肩；
+   足经：上焦在踝、中焦在膝、下焦在胯（腹股沟/环跳）。
+   ------------------------------------------------------------ */
+window.ANCHORS = {
+  LU: [
+    { k: '上焦', p: '太渊', d: '腕横纹桡侧，桡动脉搏动处' },
+    { k: '中焦', p: '尺泽', d: '肘横纹中，肱二头肌腱桡侧凹陷' },
+    { k: '下焦', p: '中府', d: '肩峰前下方，锁骨下窝外侧' }
+  ],
+  LI: [
+    { k: '上焦', p: '阳溪', d: '腕背桡侧，拇指上翘时的凹陷' },
+    { k: '中焦', p: '曲池', d: '屈肘，肘横纹外侧端凹陷' },
+    { k: '下焦', p: '肩髃', d: '肩峰前下方，举臂时的凹陷' }
+  ],
+  ST: [
+    { k: '上焦', p: '解溪', d: '踝前正中，两筋之间' },
+    { k: '中焦', p: '足三里', d: '犊鼻下3寸，胫骨前嵴外一横指' },
+    { k: '下焦', p: '髀关', d: '髂前上棘下，屈股时的凹陷' }
+  ],
+  SP: [
+    { k: '上焦', p: '商丘', d: '内踝前下方凹陷' },
+    { k: '中焦', p: '内膝眼', d: '髌骨下内侧凹陷（近阴陵泉）' },
+    { k: '下焦', p: '冲门', d: '腹股沟外侧，耻骨联合上缘旁开3.5寸' }
+  ],
+  HT: [
+    { k: '上焦', p: '神门', d: '腕横纹尺侧端，尺侧腕屈肌腱桡侧' },
+    { k: '中焦', p: '少海', d: '屈肘，肘横纹内侧端与肱骨内上髁连线中点' },
+    { k: '下焦', p: '极泉', d: '腋窝顶点，腋动脉搏动处' }
+  ],
+  SI: [
+    { k: '上焦', p: '阳谷', d: '腕背尺侧，尺骨茎突前凹陷' },
+    { k: '中焦', p: '小海', d: '肘内侧，尺骨鹰嘴与肱骨内上髁之间' },
+    { k: '下焦', p: '肩贞', d: '肩关节后下方，腋后纹头上1寸' }
+  ],
+  BL: [
+    { k: '上焦', p: '昆仑', d: '外踝尖与跟腱之间凹陷' },
+    { k: '中焦', p: '委中', d: '腘横纹中点' },
+    { k: '下焦', p: '承扶', d: '臀横纹中点' }
+  ],
+  KI: [
+    { k: '上焦', p: '太溪', d: '内踝尖与跟腱之间凹陷' },
+    { k: '中焦', p: '阴谷', d: '腘窝内侧，半腱肌腱与半膜肌腱之间' },
+    { k: '下焦', p: '横骨', d: '脐下5寸，耻骨联合上缘旁开0.5寸' }
+  ],
+  PC: [
+    { k: '上焦', p: '大陵', d: '腕横纹中，两筋之间' },
+    { k: '中焦', p: '曲泽', d: '肘横纹中，肱二头肌腱尺侧' },
+    { k: '下焦', p: '天池', d: '乳头外1寸，第四肋间隙' }
+  ],
+  TE: [
+    { k: '上焦', p: '阳池', d: '腕背横纹中，指伸肌腱尺侧' },
+    { k: '中焦', p: '天井', d: '肘尖上1寸凹陷' },
+    { k: '下焦', p: '肩髎', d: '肩峰后下方，举臂时的凹陷' }
+  ],
+  GB: [
+    { k: '上焦', p: '丘墟', d: '外踝前下方，趾长伸肌腱外侧' },
+    { k: '中焦', p: '膝阳关', d: '膝外侧，阳陵泉上3寸' },
+    { k: '下焦', p: '环跳', d: '股骨大转子与骶管裂孔连线的外1/3处' }
+  ],
+  LR: [
+    { k: '上焦', p: '中封', d: '内踝前，胫骨前肌腱内侧凹陷' },
+    { k: '中焦', p: '曲泉', d: '屈膝，膝内侧横纹头上方凹陷' },
+    { k: '下焦', p: '急脉', d: '耻骨联合下缘旁开2.5寸，腹股沟处' }
+  ]
+};
+
+/* ============================================================
+   内针寻经 · 数据层 2：部位（头面 / 颈项 / 躯干前）
+   每条 m 项 = 该部位经过的一条经络：
+     m   : 经络 id
+     seg : 在该部位的循行/分布（一句话）
+     pts : 该部位内的穴位（索引，不替代定位）
+   ============================================================ */
+(function(){
+window.REGIONS = window.REGIONS || [];
+const R = (id, name, parent, sj, alias, m, note) => window.REGIONS.push({
+  id, name, parent: parent || null, sj, alias: alias || [], m: m || [], note: note || ''
+});
+const M = (id, seg, pts) => ({ m: id, seg, pts: pts || [] });
+
+/* ---------------- 头面 ---------------- */
+R('head', '头面', null, '上焦', ['头', '面部'], [
+  M('GV', '督脉由项入脑，上巅，下额，止于上齿龈', ['百会','神庭','水沟']),
+  M('BL', '足太阳起于目内眦，上额交巅，下项', ['睛明','攒竹','通天','天柱']),
+  M('GB', '足少阳起于目外眦，上头角，下耳后', ['瞳子髎','率谷','风池']),
+  M('ST', '足阳明起于鼻旁，循面下行', ['承泣','地仓','颊车','头维']),
+  M('LI', '手阳明入下齿，环口，止于鼻旁', ['迎香']),
+  M('SI', '手太阳上面颊，入耳', ['颧髎','听宫']),
+  M('TE', '手少阳系耳后，入耳，止于眉梢', ['翳风','耳门','丝竹空']),
+  M('LR', '足厥阴连目系，上出额，与督脉会于巅', []),
+  M('HT', '手少阴分支上挟咽，系目系', []),
+  M('CV', '任脉上颐循面入目', [])
+], '头面为诸阳之会：手三阳、足三阳皆上行头面，督脉、任脉、肝经亦至。');
+
+R('vertex', '头顶', 'head', '上焦', ['巅顶', '百会区'], [
+  M('GV', '督脉上巅，百会居中；前顶、后顶、囟会依次排列', ['百会','前顶','后顶','囟会']),
+  M('BL', '足太阳从巅入络脑，承光、通天、络却布于头顶两旁', ['承光','通天','络却']),
+  M('LR', '足厥阴上出额，与督脉会于巅', []),
+  M('GB', '足少阳率谷、天冲在耳上，邻近巅侧', ['率谷','天冲'])
+], '巅顶以督脉、足太阳、足厥阴为主。');
+
+R('forehead', '前额', 'head', '上焦', ['额', '眉心以上'], [
+  M('GV', '督脉神庭、上星在前发际正中', ['神庭','上星']),
+  M('BL', '足太阳眉冲、曲差、五处由眉头直上', ['眉冲','曲差','五处']),
+  M('ST', '足阳明头维在额角发际', ['头维']),
+  M('GB', '足少阳阳白在眉上，本神在神庭旁', ['阳白','本神'])
+]);
+
+R('temple', '颞侧', 'head', '上焦', ['太阳穴区', '头侧'], [
+  M('GB', '足少阳循头侧：颔厌、悬颅、悬厘、曲鬓、率谷、天冲、浮白、头窍阴、完骨', ['颔厌','悬颅','悬厘','曲鬓','率谷','天冲','浮白','头窍阴','完骨']),
+  M('ST', '足阳明头维在额角，邻近颞前', ['头维']),
+  M('TE', '手少阳角孙、耳门、耳和髎在耳前上方', ['角孙','耳门','耳和髎']),
+  M('SI', '手太阳听宫在耳屏前，颧髎在颧部', ['听宫','颧髎'])
+], '偏头痛、颞侧痛首先考虑足少阳胆经，兼顾手足阳明、太阳。');
+
+R('occiput', '后枕', 'head', '上焦', ['枕部', '后脑', '项上'], [
+  M('GV', '督脉风府、脑户、强间在后正中', ['风府','脑户','强间']),
+  M('BL', '足太阳玉枕、天柱在后枕两侧', ['玉枕','天柱']),
+  M('GB', '足少阳风池、完骨、脑空在后枕外侧', ['风池','完骨','脑空']),
+  M('TE', '手少阳翳风、颅息、瘈脉在耳后', ['翳风','颅息','瘈脉'])
+]);
+
+R('eyebrow', '眉', 'head', '上焦', ['眉毛'], [
+  M('BL', '足太阳攒竹在眉头凹陷', ['攒竹']),
+  M('GB', '足少阳阳白在眉上1寸', ['阳白']),
+  M('TE', '手少阳丝竹空在眉梢凹陷', ['丝竹空'])
+]);
+
+R('eye', '眼', 'head', '上焦', ['目', '眼睛'], [
+  M('BL', '足太阳起于目内眦睛明；攒竹在眉头', ['睛明','攒竹']),
+  M('ST', '足阳明承泣在下睑、四白在眶下', ['承泣','四白']),
+  M('GB', '足少阳瞳子髎在外眦、阳白在眉上', ['瞳子髎','阳白']),
+  M('TE', '手少阳丝竹空在眉梢', ['丝竹空']),
+  M('SI', '手太阳至目锐眦，其支者至目内眦', []),
+  M('HT', '手少阴分支系目系', []),
+  M('LR', '足厥阴连目系', []),
+  M('YINQIAO', '阴跷脉至目内眦，司眼睑开合', []),
+  M('YANGQIAO', '阳跷脉至目内眦，司眼睑开合', [])
+], '眼周以足三阳为主。取穴分经：内眦→太阳（后溪），外眦→少阳（中渚），正前与上下睑→阳明（合谷），眼球内→厥阴（劳宫）。');
+
+R('eyelid_upper', '上睑', 'eye', '上焦', ['上眼皮'], [
+  M('ST', '足阳明承泣紧邻下睑，足阳明经筋结于上睑', []),
+  M('BL', '足太阳起于目内眦，经筋网维上睑', []),
+  M('YINQIAO', '阴跷司眼睑开合（睑废、眼皮沉）', []),
+  M('YANGQIAO', '阳跷司眼睑开合', [])
+], '上睑属脾（肉轮），临床眼睑下垂多从脾胃、跷脉论治。');
+
+R('eyelid_lower', '下睑', 'eye', '上焦', ['下眼皮'], [
+  M('ST', '足阳明承泣在下睑正下方', ['承泣']),
+  M('SP', '足太阴脾主肌肉，下睑属脾（肉轮）', [])
+]);
+
+R('canthus_inner', '内眦', 'eye', '上焦', ['目内眦', '大眼角'], [
+  M('BL', '足太阳睛明在内眦稍上方', ['睛明']),
+  M('SI', '手太阳其支者至目内眦', []),
+  M('HT', '两眦属心（血轮），手少阴系目系', []),
+  M('YINQIAO', '阴跷脉上至目内眦，与足太阳会于睛明', [])
+]);
+
+R('canthus_outer', '外眦', 'eye', '上焦', ['目外眦', '小眼角'], [
+  M('GB', '足少阳瞳子髎在外眦旁', ['瞳子髎']),
+  M('SI', '手太阳至目锐眦', []),
+  M('TE', '手少阳丝竹空在眉梢，邻近外眦', ['丝竹空']),
+  M('HT', '两眦属心（血轮）', [])
+]);
+
+R('eyeball', '目珠', 'eye', '上焦', ['眼球', '白睛', '黑睛'], [
+  M('BL', '足太阳睛明、攒竹；足太阳为目之上网', ['睛明','攒竹']),
+  M('LR', '足厥阴连目系，肝开窍于目', []),
+  M('HT', '手少阴系目系', []),
+  M('KI', '足少阴肾精上注瞳仁（水轮）', [])
+], '白睛属肺（气轮）、黑睛属肝（风轮）、瞳仁属肾（水轮）。');
+
+R('nose', '鼻', 'head', '上焦', ['鼻子'], [
+  M('LI', '手阳明迎香在鼻翼旁、禾髎在鼻孔下', ['迎香','禾髎']),
+  M('ST', '足阳明起于鼻旁，巨髎在鼻翼下', ['巨髎']),
+  M('GV', '督脉素髎在鼻尖、水沟在人中', ['素髎','水沟']),
+  M('LU', '手太阴肺开窍于鼻，鼻为肺之外候', []),
+  M('BL', '足太阳睛明邻近鼻根', ['睛明'])
+], '老师经验穴：大骨空（拇指背侧指间关节）治鼻塞，左病右取、男左女右。');
+
+R('nose_root', '鼻根', 'nose', '上焦', ['山根', '鼻梁根部'], [
+  M('BL', '足太阳睛明在鼻根两旁', ['睛明']),
+  M('GV', '督脉循鼻梁正中下行', []),
+  M('ST', '足阳明起于鼻旁，挟鼻下行', [])
+]);
+
+R('nose_tip', '鼻尖', 'nose', '上焦', ['鼻头'], [
+  M('GV', '督脉素髎在鼻尖正中', ['素髎']),
+  M('LI', '手阳明迎香在鼻翼旁，邻近鼻尖', ['迎香'])
+]);
+
+R('nose_ala', '鼻翼', 'nose', '上焦', ['鼻翅'], [
+  M('LI', '手阳明迎香在鼻翼外缘中点旁', ['迎香']),
+  M('ST', '足阳明巨髎在鼻翼下缘', ['巨髎'])
+]);
+
+R('nasal_cavity', '鼻腔', 'nose', '上焦', ['鼻孔内'], [
+  M('LI', '手阳明经脉循鼻，迎香通鼻窍', ['迎香']),
+  M('LU', '手太阴肺开窍于鼻', []),
+  M('GV', '督脉循鼻梁入鼻', [])
+]);
+
+R('cheek', '颊', 'head', '上焦', ['面颊', '腮帮'], [
+  M('ST', '足阳明巨髎、地仓、大迎、颊车布于面颊', ['巨髎','地仓','大迎','颊车']),
+  M('SI', '手太阳颧髎在颧骨下缘', ['颧髎']),
+  M('LI', '手阳明环口，邻近面颊', [])
+]);
+
+R('zygoma', '颧', 'head', '上焦', ['颧骨', '颧部'], [
+  M('SI', '手太阳颧髎在目外眦直下、颧骨下缘', ['颧髎']),
+  M('ST', '足阳明巨髎在颧部下方', ['巨髎']),
+  M('GB', '足少阳瞳子髎在颧部外上方', ['瞳子髎'])
+]);
+
+R('parotid', '腮', 'head', '上焦', ['腮腺', '腮部'], [
+  M('ST', '足阳明颊车、大迎在腮部', ['颊车','大迎']),
+  M('TE', '手少阳翳风在耳垂后方，邻近腮腺', ['翳风']),
+  M('GB', '足少阳完骨在耳后乳突', ['完骨'])
+]);
+
+R('ear', '耳', 'head', '上焦', ['耳朵'], [
+  M('GB', '足少阳循耳前、耳后：听会、上关、完骨、浮白、头窍阴', ['听会','上关','完骨','浮白','头窍阴']),
+  M('TE', '手少阳系耳后、入耳：翳风、瘈脉、颅息、角孙、耳门、耳和髎', ['翳风','瘈脉','颅息','角孙','耳门','耳和髎']),
+  M('SI', '手太阳听宫在耳屏前', ['听宫']),
+  M('ST', '足阳明循颊车，上耳前，过客主人（上关）', [])
+], '耳以三阳经为主：少阳、太阳、阳明；取穴多在手（头对拳）。');
+
+R('ear_front', '耳前', 'ear', '上焦', ['耳屏前'], [
+  M('GB', '足少阳听会在耳屏间切迹前', ['听会']),
+  M('SI', '手太阳听宫在耳屏前，张口凹陷处', ['听宫']),
+  M('TE', '手少阳耳门在耳屏上切迹前', ['耳门']),
+  M('ST', '足阳明过客主人（上关），循耳前', [])
+]);
+
+R('ear_back', '耳后', 'ear', '上焦', ['耳根后'], [
+  M('GB', '足少阳完骨在乳突后下方', ['完骨']),
+  M('TE', '手少阳翳风、瘈脉、颅息在耳后', ['翳风','瘈脉','颅息'])
+]);
+
+R('ear_lobule', '耳垂', 'ear', '上焦', ['耳垂', '耳垂眼穴'], [
+  M('GB', '足少阳经筋循耳后，耳垂邻近少阳', []),
+  M('TE', '手少阳经筋循耳', [])
+], '耳垂为耳穴眼区，临床按耳穴论治另有一套体系。');
+
+R('mouth', '口', 'head', '上焦', ['口唇', '嘴'], [
+  M('ST', '足阳明地仓在口角、大迎在下颌角前', ['地仓','大迎','颊车']),
+  M('LI', '手阳明环口，禾髎在上唇', ['禾髎','迎香']),
+  M('GV', '督脉水沟、兑端在上唇', ['水沟','兑端']),
+  M('CV', '任脉承浆在下唇颏前', ['承浆']),
+  M('LR', '足厥阴环唇内', [])
+]);
+
+R('lip_upper', '上唇', 'mouth', '上焦', ['上嘴唇'], [
+  M('GV', '督脉水沟在唇上人中、兑端在上唇', ['水沟','兑端']),
+  M('LI', '手阳明禾髎在鼻孔下、上唇上', ['禾髎']),
+  M('ST', '足阳明地仓在口角', ['地仓'])
+]);
+
+R('lip_lower', '下唇', 'mouth', '上焦', ['下嘴唇'], [
+  M('CV', '任脉承浆在下唇下方凹陷', ['承浆']),
+  M('ST', '足阳明地仓在口角，挟口下行', ['地仓'])
+]);
+
+R('mouth_corner', '口角', 'mouth', '上焦', ['嘴角'], [
+  M('ST', '足阳明地仓在口角旁', ['地仓']),
+  M('LI', '手阳明环口', []),
+  M('LR', '足厥阴环唇内', [])
+]);
+
+R('teeth', '齿', 'head', '上焦', ['牙齿'], [
+  M('LI', '手阳明入下齿', []),
+  M('ST', '足阳明入上齿', []),
+  M('KI', '足少阴主骨，齿为骨之余', [])
+], '上牙属足阳明，下牙属手阳明；肾主骨生髓，齿为骨之余。');
+
+R('tongue', '舌', 'head', '上焦', ['舌头'], [
+  M('SP', '足太阴连舌本、散舌下', []),
+  M('KI', '足少阴循喉咙、挟舌本', []),
+  M('HT', '心开窍于舌（脏腑联系，非经脉循行）', []),
+  M('LR', '足厥阴循喉咙之后，上入颃颡，近舌根', []),
+  M('CV', '任脉上咽喉', [])
+], '舌为心之苗，脾之外候；连舌本者以脾、肾为主。');
+
+R('jaw', '下颌', 'head', '上焦', ['下巴', '颏'], [
+  M('ST', '足阳明大迎、颊车、地仓在下颌', ['大迎','颊车','地仓']),
+  M('CV', '任脉承浆在下颌正中', ['承浆']),
+  M('SI', '手太阳天容在下颌角后', ['天容']),
+  M('TE', '手少阳翳风在下颌角后上方', ['翳风'])
+]);
+
+R('tmj', '颞下颌关节', 'head', '上焦', ['挂钩', '颞颌关节', '下颌关节'], [
+  M('ST', '足阳明下关在颧弓下缘、下颌切迹中', ['下关']),
+  M('GB', '足少阳上关在颧弓上缘', ['上关']),
+  M('TE', '手少阳耳门在关节前', ['耳门']),
+  M('SI', '手太阳听宫邻近关节', ['听宫'])
+], '颞颌关节周围有三阳经汇聚，临床按“一针一导引”逐经验证。');
+
+R('throat', '咽喉', 'head', '上焦', ['嗓子', '喉咙'], [
+  M('CV', '任脉廉泉在喉结上方、天突在胸骨上窝', ['廉泉','天突']),
+  M('ST', '足阳明人迎、水突、气舍在颈前', ['人迎','水突','气舍']),
+  M('LU', '手太阴循喉咙', []),
+  M('KI', '足少阴循喉咙、挟舌本', []),
+  M('LR', '足厥阴循喉咙之后，上入颃颡', []),
+  M('HT', '手少阴上挟咽', []),
+  M('SI', '手太阳天容在下颌角后，邻近咽喉', ['天容'])
+]);
+
+R('pharynx', '咽', 'throat', '上焦', ['咽部', '咽后壁'], [
+  M('KI', '足少阴循喉咙，挟舌本', []),
+  M('LR', '足厥阴循喉咙之后', []),
+  M('LU', '手太阴循喉咙', []),
+  M('HT', '手少阴上挟咽', []),
+  M('ST', '足阳明循喉咙', []),
+  M('CV', '任脉至咽喉', ['廉泉'])
+]);
+
+R('larynx', '喉', 'throat', '上焦', ['喉部', '声带'], [
+  M('CV', '任脉廉泉、天突', ['廉泉','天突']),
+  M('ST', '足阳明人迎在喉结旁', ['人迎']),
+  M('LU', '手太阴循喉咙，肺主声', [])
+]);
+
+/* ---------------- 颈项 ---------------- */
+R('neck', '颈项', 'body', '上焦', ['脖子', '颈部'], [
+  M('GV', '督脉风府、哑门在后正中', ['风府','哑门']),
+  M('BL', '足太阳天柱在项部', ['天柱']),
+  M('GB', '足少阳风池、完骨', ['风池','完骨']),
+  M('TE', '手少阳天牖、翳风', ['天牖','翳风']),
+  M('SI', '手太阳天窗、天容', ['天窗','天容']),
+  M('LI', '手阳明天鼎、扶突', ['天鼎','扶突']),
+  M('ST', '足阳明人迎、水突、气舍', ['人迎','水突','气舍'])
+]);
+
+R('nape', '项部', 'neck', '上焦', ['后颈', '项背'], [
+  M('GV', '督脉风府、哑门在后正中', ['风府','哑门']),
+  M('BL', '足太阳天柱在项部两侧', ['天柱']),
+  M('GB', '足少阳风池在项后外侧', ['风池','完骨']),
+  M('TE', '手少阳翳风、天牖', ['翳风','天牖']),
+  M('SI', '手太阳天窗', ['天窗'])
+], '落枕、项强：正中取督脉（后溪），两旁取太阳，外侧取少阳。富贵包在督脉与太阳之间，脖子对腕。');
+
+R('neck_front', '颈前', 'neck', '上焦', ['前颈', '喉结旁'], [
+  M('ST', '足阳明人迎、水突、气舍在颈前', ['人迎','水突','气舍']),
+  M('LI', '手阳明天鼎、扶突', ['天鼎','扶突']),
+  M('CV', '任脉廉泉、天突', ['廉泉','天突']),
+  M('SI', '手太阳天容在下颌角后', ['天容']),
+  M('TE', '手少阳天牖在颈侧', ['天牖'])
+]);
+
+R('supraclavicular', '锁骨上窝', 'neck', '上焦', ['缺盆', '锁骨上'], [
+  M('ST', '足阳明缺盆在锁骨上窝', ['缺盆']),
+  M('LI', '手阳明入缺盆，络肺', []),
+  M('GB', '足少阳肩井在肩上，邻近缺盆', ['肩井'])
+]);
+
+/* ---------------- 躯干前 ---------------- */
+R('chest', '胸', 'body', '上焦', ['胸部', '胸膛'], [
+  M('CV', '任脉循胸正中：膻中、玉堂、紫宫、华盖、璇玑', ['膻中','玉堂','紫宫','华盖','璇玑']),
+  M('KI', '足少阴在胸旁：步廊、神封、灵墟、神藏、彧中、俞府', ['步廊','神封','灵墟','神藏','彧中','俞府']),
+  M('ST', '足阳明在胸：气户、库房、屋翳、膺窗、乳中、乳根', ['气户','库房','屋翳','膺窗','乳中','乳根']),
+  M('LU', '手太阴中府、云门在胸外上方', ['中府','云门']),
+  M('SP', '足太阴食窦、天溪、胸乡、周荣在胸侧', ['食窦','天溪','胸乡','周荣']),
+  M('LR', '足厥阴期门在乳头下', ['期门']),
+  M('PC', '手厥阴天池在乳旁', ['天池']),
+  M('GB', '足少阳渊腋、辄筋在胸侧', ['渊腋','辄筋'])
+]);
+
+R('sternum', '胸骨', 'chest', '上焦', ['膻中', '胸正中'], [
+  M('CV', '任脉循胸骨正中：膻中、玉堂、紫宫、华盖、璇玑', ['膻中','玉堂','紫宫','华盖','璇玑']),
+  M('KI', '足少阴在胸骨旁开2寸', ['神封','灵墟','神藏'])
+]);
+
+R('breast', '乳房', 'chest', '上焦', ['乳', '胸部'], [
+  M('ST', '足阳明乳中、膺窗、乳根', ['乳中','膺窗','乳根']),
+  M('LR', '足厥阴期门在乳头直下', ['期门']),
+  M('PC', '手厥阴天池在乳旁', ['天池']),
+  M('SP', '足太阴食窦、天溪在乳外侧', ['食窦','天溪'])
+]);
+
+R('upper_chest', '胸上部', 'chest', '上焦', ['锁骨下', '胸上'], [
+  M('LU', '手太阴中府、云门', ['中府','云门']),
+  M('ST', '足阳明气户、库房', ['气户','库房']),
+  M('KI', '足少阴俞府、彧中', ['俞府','彧中']),
+  M('CV', '任脉璇玑、华盖', ['璇玑','华盖'])
+]);
+
+R('hypochondrium', '胁肋', 'body', '中焦', ['胁', '肋骨两侧', '胁部'], [
+  M('GB', '足少阳日月、京门、带脉、渊腋、辄筋', ['日月','京门','带脉','渊腋','辄筋']),
+  M('LR', '足厥阴章门、期门布胁肋', ['章门','期门']),
+  M('SP', '足太阴大包在胁', ['大包']),
+  M('DAI', '带脉起于季胁，环腰一周', ['带脉'])
+], '胁肋以肝胆为主：足少阳、足厥阴。');
+
+R('epigastrium', '上腹', 'body', '中焦', ['心下', '胃脘', '中脘'], [
+  M('CV', '任脉鸠尾、巨阙、上脘、中脘、建里、下脘、水分', ['鸠尾','巨阙','上脘','中脘','建里','下脘','水分']),
+  M('KI', '足少阴幽门、腹通谷、阴都、石关、商曲', ['幽门','腹通谷','阴都','石关','商曲']),
+  M('ST', '足阳明不容、承满、梁门、关门、太乙、滑肉门', ['不容','承满','梁门','关门','太乙','滑肉门']),
+  M('SP', '足太阴腹哀', ['腹哀']),
+  M('LR', '足厥阴挟胃属肝络胆，循腹上行', []),
+  M('GB', '足少阳日月', ['日月'])
+]);
+
+R('umbilicus', '脐', 'body', '中焦', ['肚脐', '神阙'], [
+  M('CV', '任脉神阙在脐中', ['神阙']),
+  M('ST', '足阳明天枢在脐旁2寸', ['天枢']),
+  M('KI', '足少阴肓俞在脐旁0.5寸', ['肓俞']),
+  M('SP', '足太阴大横在脐旁4寸', ['大横']),
+  M('DAI', '带脉环腰过脐', ['带脉'])
+]);
+
+R('lower_abdomen', '小腹', 'body', '下焦', ['下腹', '少腹'], [
+  M('CV', '任脉阴交、气海、石门、关元、中极、曲骨', ['阴交','气海','石门','关元','中极','曲骨']),
+  M('KI', '足少阴气穴、四满、中注、大赫、横骨', ['气穴','四满','中注','大赫','横骨']),
+  M('ST', '足阳明外陵、大巨、水道、归来、气冲', ['外陵','大巨','水道','归来','气冲']),
+  M('SP', '足太阴冲门、府舍、腹结', ['冲门','府舍','腹结']),
+  M('LR', '足厥阴急脉，绕阴器抵小腹', ['急脉']),
+  M('GB', '足少阳五枢、维道', ['五枢','维道']),
+  M('CHONG', '冲脉起于胞中，上行腹两侧', [])
+]);
+
+R('groin', '腹股沟', 'body', '下焦', ['大腿根', '腹股沟区'], [
+  M('ST', '足阳明气冲在腹股沟上方', ['气冲']),
+  M('LR', '足厥阴急脉、阴廉在腹股沟内侧', ['急脉','阴廉']),
+  M('SP', '足太阴冲门', ['冲门']),
+  M('GB', '足少阳维道、居髎', ['维道','居髎'])
+]);
+})();
+
+/* ============================================================
+   内针寻经 · 数据层 3：部位（躯干后 / 上肢 / 下肢 / 会阴生殖）
+   ============================================================ */
+(function(){
+window.REGIONS = window.REGIONS || [];
+const R = (id, name, parent, sj, alias, m, note) => window.REGIONS.push({
+  id, name, parent: parent || null, sj, alias: alias || [], m: m || [], note: note || ''
+});
+const M = (id, seg, pts) => ({ m: id, seg, pts: pts || [] });
+
+R('body', '全身', null, '—', ['躯干'], []);
+
+/* ---------------- 躯干后 ---------------- */
+R('back', '背', 'body', '上焦', ['背部', '后背'], [
+  M('GV', '督脉循脊柱正中：大椎、陶道、身柱、神道、灵台、至阳、筋缩、中枢、脊中', ['大椎','陶道','身柱','神道','灵台','至阳','筋缩','中枢','脊中']),
+  M('BL', '足太阳挟脊两旁：大杼、风门、肺俞、厥阴俞、心俞、督俞、膈俞、肝俞、胆俞、脾俞、胃俞', ['大杼','风门','肺俞','厥阴俞','心俞','督俞','膈俞','肝俞','胆俞','脾俞','胃俞']),
+  M('SI', '手太阳绕肩胛：天宗、秉风、曲垣、肩外俞、肩中俞', ['天宗','秉风','曲垣','肩外俞','肩中俞'])
+], '背侧三焦：至阳以上为上焦，至阳—命门为中焦，命门以下为下焦。');
+
+R('upper_back', '上背', 'back', '上焦', ['上背部'], [
+  M('GV', '督脉大椎、陶道、身柱', ['大椎','陶道','身柱']),
+  M('BL', '足太阳大杼、风门、肺俞、厥阴俞、心俞', ['大杼','风门','肺俞','厥阴俞','心俞']),
+  M('SI', '手太阳肩中俞、肩外俞、曲垣', ['肩中俞','肩外俞','曲垣'])
+]);
+
+R('scapula', '肩胛', 'back', '上焦', ['肩胛骨', '肩胛缝'], [
+  M('SI', '手太阳天宗、秉风、曲垣、肩外俞、肩中俞布于肩胛', ['天宗','秉风','曲垣','肩外俞','肩中俞']),
+  M('BL', '足太阳膏肓俞、魄户、神堂在肩胛内侧', ['膏肓俞','魄户','神堂']),
+  M('GB', '足少阳肩井在肩上，邻近肩胛上角', ['肩井'])
+], '肩胛缝痛属上焦，以太阳为主（后溪、阳谷、支正、小海）；连及前胸再加厥阴（内关）。');
+
+R('interscapular', '肩胛间', 'back', '上焦', ['肩胛骨之间', '背心'], [
+  M('GV', '督脉身柱、神道、灵台、至阳在正中', ['身柱','神道','灵台','至阳']),
+  M('BL', '足太阳肺俞、心俞、膈俞在脊柱两旁', ['肺俞','心俞','膈俞'])
+]);
+
+R('lumbar', '腰', 'body', '中焦', ['腰部', '腰眼'], [
+  M('GV', '督脉悬枢、命门、腰阳关', ['悬枢','命门','腰阳关']),
+  M('BL', '足太阳三焦俞、肾俞、气海俞、大肠俞、关元俞', ['三焦俞','肾俞','气海俞','大肠俞','关元俞']),
+  M('DAI', '带脉环腰一周，带脉穴在侧腰', ['带脉'])
+], '腰为肾之府，属中焦。竖痛在太阳（委中/小海），正中在督脉（后溪），横痛在带脉（外关、足临泣）。');
+
+R('sacrum', '骶', 'body', '下焦', ['骶部', '尾骶'], [
+  M('GV', '督脉腰俞、长强', ['腰俞','长强']),
+  M('BL', '足太阳小肠俞、膀胱俞、中膂俞、白环俞、八髎、会阳', ['小肠俞','膀胱俞','中膂俞','白环俞','上髎','次髎','中髎','下髎','会阳'])
+]);
+
+R('buttock', '臀', 'body', '下焦', ['臀部', '屁股'], [
+  M('BL', '足太阳承扶、秩边', ['承扶','秩边']),
+  M('GB', '足少阳环跳、居髎', ['环跳','居髎'])
+]);
+
+/* ---------------- 上肢 ---------------- */
+R('upper_limb', '上肢', 'body', '—', ['手臂'], [
+  M('LI', '手阳明行上肢外侧前缘', []),
+  M('TE', '手少阳行上肢外侧中', []),
+  M('SI', '手太阳行上肢外侧后缘', []),
+  M('LU', '手太阴行上肢内侧前缘', []),
+  M('PC', '手厥阴行上肢内侧中', []),
+  M('HT', '手少阴行上肢内侧后缘', [])
+]);
+
+R('shoulder', '肩', 'upper_limb', '下焦', ['肩部', '肩膀'], [
+  M('LI', '手阳明肩髃、巨骨', ['肩髃','巨骨']),
+  M('TE', '手少阳肩髎、臑会、天髎', ['肩髎','臑会','天髎']),
+  M('SI', '手太阳肩贞、臑俞', ['肩贞','臑俞']),
+  M('GB', '足少阳肩井', ['肩井'])
+], '肩周炎、肩痛：肩前取阳明，肩外取少阳，肩后取太阳。');
+
+R('axilla', '腋', 'upper_limb', '上焦', ['腋下', '腋窝'], [
+  M('HT', '手少阴极泉在腋窝顶点', ['极泉']),
+  M('PC', '手厥阴天池在乳旁，邻近腋前', ['天池']),
+  M('GB', '足少阳渊腋在腋中线上', ['渊腋']),
+  M('LU', '手太阴云门邻近腋前', ['云门'])
+]);
+
+R('upper_arm', '上臂', 'upper_limb', '下焦', ['大臂', '上臂部'], [
+  M('LI', '手阳明臂臑、手五里、肘髎', ['臂臑','手五里','肘髎']),
+  M('TE', '手少阳臑会、消泺、清冷渊', ['臑会','消泺','清冷渊']),
+  M('SI', '手太阳肩贞、臑俞', ['肩贞','臑俞']),
+  M('LU', '手太阴天府、侠白、尺泽', ['天府','侠白','尺泽']),
+  M('HT', '手少阴青灵、少海', ['青灵','少海']),
+  M('PC', '手厥阴天泉、曲泽', ['天泉','曲泽'])
+]);
+
+R('upper_arm_lat', '上臂外侧', 'upper_arm', '下焦', ['上臂外'], [
+  M('LI', '手阳明行外侧前缘：臂臑、手五里、肘髎', ['臂臑','手五里','肘髎']),
+  M('TE', '手少阳行外侧中：臑会、消泺、清冷渊', ['臑会','消泺','清冷渊']),
+  M('SI', '手太阳行外侧后缘：肩贞、臑俞', ['肩贞','臑俞'])
+]);
+
+R('upper_arm_med', '上臂内侧', 'upper_arm', '下焦', ['上臂内'], [
+  M('LU', '手太阴行内侧前缘：天府、侠白、尺泽', ['天府','侠白','尺泽']),
+  M('HT', '手少阴行内侧后缘：青灵、少海', ['青灵','少海']),
+  M('PC', '手厥阴行内侧中：天泉、曲泽', ['天泉','曲泽'])
+]);
+
+R('upper_arm_post', '上臂后侧', 'upper_arm', '下焦', ['上臂后'], [
+  M('SI', '手太阳行后缘：肩贞、臑俞', ['肩贞','臑俞']),
+  M('TE', '手少阳行外侧中：臑会、消泺', ['臑会','消泺'])
+]);
+
+R('elbow', '肘', 'upper_limb', '中焦', ['肘部', '胳膊肘'], [
+  M('LI', '手阳明曲池、肘髎', ['曲池','肘髎']),
+  M('TE', '手少阳天井', ['天井']),
+  M('SI', '手太阳小海', ['小海']),
+  M('LU', '手太阴尺泽', ['尺泽']),
+  M('HT', '手少阴少海', ['少海']),
+  M('PC', '手厥阴曲泽', ['曲泽'])
+], '肘为六经所过；肘痛取对侧肘或膝（肘膝同气）。');
+
+R('forearm', '前臂', 'upper_limb', '中焦', ['小臂', '前臂部'], [
+  M('LI', '手阳明偏历、温溜、下廉、上廉、手三里', ['偏历','温溜','下廉','上廉','手三里']),
+  M('TE', '手少阳外关、支沟、会宗、三阳络、四渎', ['外关','支沟','会宗','三阳络','四渎']),
+  M('SI', '手太阳支正、养老', ['支正','养老']),
+  M('LU', '手太阴孔最、列缺、经渠、太渊', ['孔最','列缺','经渠','太渊']),
+  M('HT', '手少阴灵道、通里、阴郄、神门', ['灵道','通里','阴郄','神门']),
+  M('PC', '手厥阴郄门、间使、内关、大陵', ['郄门','间使','内关','大陵'])
+], '前臂下半（近腕）属上焦，上半（近肘）属中焦；“心胸内关谋”即取上焦之下。');
+
+R('forearm_radial', '前臂桡侧', 'forearm', '中焦', ['前臂外侧', '拇指侧'], [
+  M('LI', '手阳明行桡侧：偏历、温溜、手三里', ['偏历','温溜','手三里']),
+  M('TE', '手少阳行桡侧偏后：外关、支沟', ['外关','支沟']),
+  M('LU', '手太阴行桡侧掌面：孔最、列缺、太渊', ['孔最','列缺','太渊'])
+]);
+
+R('forearm_ulnar', '前臂尺侧', 'forearm', '中焦', ['前臂内侧', '小指侧'], [
+  M('SI', '手太阳行尺侧背面：支正、养老', ['支正','养老']),
+  M('HT', '手少阴行尺侧掌面：灵道、通里、神门', ['灵道','通里','神门']),
+  M('PC', '手厥阴行中间：内关、大陵', ['内关','大陵'])
+]);
+
+R('forearm_post', '前臂后侧', 'forearm', '中焦', ['前臂背侧'], [
+  M('TE', '手少阳外关、支沟、三阳络、四渎', ['外关','支沟','三阳络','四渎']),
+  M('SI', '手太阳支正、养老', ['支正','养老'])
+]);
+
+R('wrist', '腕', 'upper_limb', '上焦', ['手腕', '腕部'], [
+  M('LI', '手阳明阳溪在腕背桡侧', ['阳溪']),
+  M('TE', '手少阳阳池在腕背横纹中', ['阳池']),
+  M('SI', '手太阳腕骨、阳谷、养老', ['腕骨','阳谷','养老']),
+  M('LU', '手太阴太渊在腕掌侧桡侧', ['太渊']),
+  M('HT', '手少阴神门在腕掌侧尺侧', ['神门']),
+  M('PC', '手厥阴大陵在腕掌侧中', ['大陵'])
+], '腕为手三阴三阳交会之处；手腕痛取对侧腕或踝（腕踝同气）。');
+
+R('hand', '手', 'upper_limb', '上焦', ['手部'], [
+  M('LU', '手太阴鱼际、少商', ['鱼际','少商']),
+  M('HT', '手少阴少府、少冲', ['少府','少冲']),
+  M('PC', '手厥阴劳宫、中冲', ['劳宫','中冲']),
+  M('LI', '手阳明合谷、三间、二间、商阳', ['合谷','三间','二间','商阳']),
+  M('TE', '手少阳中渚、液门、关冲', ['中渚','液门','关冲']),
+  M('SI', '手太阳后溪、前谷、少泽', ['后溪','前谷','少泽'])
+], '头面对应手（拳）；手部问题取对侧手或足。');
+
+R('palm', '手掌', 'hand', '上焦', ['手心', '掌面'], [
+  M('LU', '手太阴鱼际、少商', ['鱼际','少商']),
+  M('HT', '手少阴少府、少冲', ['少府','少冲']),
+  M('PC', '手厥阴劳宫、中冲', ['劳宫','中冲'])
+]);
+
+R('dorsum_hand', '手背', 'hand', '上焦', ['手背'], [
+  M('LI', '手阳明合谷、三间、二间', ['合谷','三间','二间']),
+  M('TE', '手少阳中渚、液门', ['中渚','液门']),
+  M('SI', '手太阳后溪、前谷', ['后溪','前谷'])
+]);
+
+R('thenar', '大鱼际', 'hand', '上焦', ['拇指根'], [
+  M('LU', '手太阴鱼际在大鱼际赤白肉际', ['鱼际']),
+  M('LI', '手阳明合谷邻近大鱼际', ['合谷'])
+]);
+
+R('hypothenar', '小鱼际', 'hand', '上焦', ['小指根'], [
+  M('HT', '手少阴少府在小鱼际', ['少府']),
+  M('SI', '手太阳后溪、腕骨邻近小鱼际', ['后溪','腕骨'])
+]);
+
+R('fingers', '手指', 'hand', '上焦', ['指'], [
+  M('LU', '手太阴止于拇指桡侧少商', ['少商']),
+  M('LI', '手阳明起于食指桡侧商阳', ['商阳']),
+  M('PC', '手厥阴止于中指端中冲', ['中冲']),
+  M('TE', '手少阳起于无名指尺侧关冲', ['关冲']),
+  M('HT', '手少阴止于小指桡侧少冲', ['少冲']),
+  M('SI', '手太阳起于小指尺侧少泽', ['少泽'])
+], '五指分属六经：拇指肺、食指大肠、中指心包、无名指三焦、小指心与小肠。');
+
+R('thumb', '拇指', 'fingers', '上焦', ['大拇指'], [
+  M('LU', '手太阴止于拇指桡侧端少商', ['少商'])
+]);
+R('index', '食指', 'fingers', '上焦', ['食指'], [
+  M('LI', '手阳明起于食指桡侧端商阳', ['商阳'])
+]);
+R('middle', '中指', 'fingers', '上焦', ['中指'], [
+  M('PC', '手厥阴止于中指端中冲', ['中冲'])
+]);
+R('ring', '无名指', 'fingers', '上焦', ['无名指'], [
+  M('TE', '手少阳起于无名指尺侧端关冲', ['关冲'])
+]);
+R('little', '小指', 'fingers', '上焦', ['小指'], [
+  M('HT', '手少阴止于小指桡侧少冲', ['少冲']),
+  M('SI', '手太阳起于小指尺侧少泽', ['少泽'])
+]);
+
+/* ---------------- 下肢 ---------------- */
+R('lower_limb', '下肢', 'body', '—', ['腿'], [
+  M('ST', '足阳明行下肢外侧前缘', []),
+  M('GB', '足少阳行下肢外侧中', []),
+  M('BL', '足太阳行下肢后侧', []),
+  M('SP', '足太阴行下肢内侧前缘', []),
+  M('LR', '足厥阴行下肢内侧中', []),
+  M('KI', '足少阴行下肢内侧后缘', [])
+]);
+
+R('hip', '髋', 'lower_limb', '下焦', ['胯', '髋部', '大胯'], [
+  M('GB', '足少阳环跳、居髎', ['环跳','居髎']),
+  M('BL', '足太阳秩边', ['秩边']),
+  M('ST', '足阳明髀关邻近髋前', ['髀关'])
+], '髋痛取对侧髋或肩（肩髋同气）。');
+
+R('thigh', '大腿', 'lower_limb', '下焦', ['股'], [
+  M('ST', '足阳明髀关、伏兔、阴市、梁丘', ['髀关','伏兔','阴市','梁丘']),
+  M('SP', '足太阴箕门、血海', ['箕门','血海']),
+  M('LR', '足厥阴足五里、阴廉', ['足五里','阴廉']),
+  M('GB', '足少阳风市、中渎', ['风市','中渎']),
+  M('BL', '足太阳承扶、殷门', ['承扶','殷门'])
+]);
+
+R('thigh_front', '大腿前', 'thigh', '下焦', ['大腿前面'], [
+  M('ST', '足阳明髀关、伏兔、阴市、梁丘', ['髀关','伏兔','阴市','梁丘']),
+  M('SP', '足太阴血海、箕门', ['血海','箕门']),
+  M('LR', '足厥阴足五里、阴廉', ['足五里','阴廉'])
+]);
+
+R('thigh_lat', '大腿外', 'thigh', '下焦', ['大腿外侧'], [
+  M('GB', '足少阳风市、中渎', ['风市','中渎'])
+]);
+
+R('thigh_post', '大腿后', 'thigh', '下焦', ['大腿后侧'], [
+  M('BL', '足太阳承扶、殷门', ['承扶','殷门'])
+]);
+
+R('thigh_med', '大腿内', 'thigh', '下焦', ['大腿内侧'], [
+  M('SP', '足太阴血海、箕门', ['血海','箕门']),
+  M('LR', '足厥阴足五里、阴廉、急脉', ['足五里','阴廉','急脉']),
+  M('KI', '足少阴行内侧后缘', [])
+]);
+
+R('knee', '膝', 'lower_limb', '中焦', ['膝盖', '膝关节'], [
+  M('ST', '足阳明犊鼻、足三里', ['犊鼻','足三里']),
+  M('SP', '足太阴阴陵泉、血海', ['阴陵泉','血海']),
+  M('LR', '足厥阴曲泉、膝关', ['曲泉','膝关']),
+  M('GB', '足少阳阳陵泉、膝阳关', ['阳陵泉','膝阳关']),
+  M('BL', '足太阳委中、委阳、浮郄', ['委中','委阳','浮郄'])
+], '膝为筋之府，属中焦，膝对肘。外侧阳明取曲池，内侧太阴取尺泽，中间络脉兼顾。');
+
+R('knee_front', '膝前', 'knee', '中焦', ['膝眼', '膝盖前'], [
+  M('ST', '足阳明犊鼻、足三里', ['犊鼻','足三里']),
+  M('SP', '足太阴阴陵泉、血海', ['阴陵泉','血海']),
+  M('LR', '足厥阴曲泉、膝关', ['曲泉','膝关'])
+]);
+
+R('popliteal', '腘窝', 'knee', '中焦', ['膝后', '腘'], [
+  M('BL', '足太阳委中、委阳、浮郄', ['委中','委阳','浮郄'])
+], '腰背委中求：腰背痛、腘窝痛皆可取委中。');
+
+R('knee_lat', '膝外', 'knee', '中焦', ['膝外侧'], [
+  M('GB', '足少阳阳陵泉、膝阳关', ['阳陵泉','膝阳关'])
+]);
+
+R('calf', '小腿', 'lower_limb', '中焦', ['小腿肚', '胫'], [
+  M('ST', '足阳明上巨虚、条口、下巨虚、丰隆', ['上巨虚','条口','下巨虚','丰隆']),
+  M('GB', '足少阳外丘、阳交、光明、阳辅、悬钟', ['外丘','阳交','光明','阳辅','悬钟']),
+  M('SP', '足太阴地机、漏谷、三阴交', ['地机','漏谷','三阴交']),
+  M('LR', '足厥阴中都、蠡沟', ['中都','蠡沟']),
+  M('KI', '足少阴筑宾、交信', ['筑宾','交信']),
+  M('BL', '足太阳合阳、承筋、承山、飞扬、跗阳', ['合阳','承筋','承山','飞扬','跗阳'])
+], '小腿下半（近踝）属上焦，上半（近膝）属中焦；足三里、丰隆在中焦。');
+
+R('calf_front', '小腿前外', 'calf', '中焦', ['小腿前面', '胫前'], [
+  M('ST', '足阳明上巨虚、条口、下巨虚、丰隆', ['上巨虚','条口','下巨虚','丰隆']),
+  M('GB', '足少阳外丘、阳交、光明、阳辅、悬钟', ['外丘','阳交','光明','阳辅','悬钟'])
+]);
+
+R('calf_med', '小腿内', 'calf', '中焦', ['小腿内侧'], [
+  M('SP', '足太阴地机、漏谷、三阴交', ['地机','漏谷','三阴交']),
+  M('LR', '足厥阴中都、蠡沟', ['中都','蠡沟']),
+  M('KI', '足少阴筑宾、交信、复溜', ['筑宾','交信','复溜'])
+]);
+
+R('calf_post', '小腿后', 'calf', '中焦', ['小腿肚', '腓肠肌'], [
+  M('BL', '足太阳合阳、承筋、承山、飞扬、跗阳', ['合阳','承筋','承山','飞扬','跗阳'])
+]);
+
+R('ankle', '踝', 'lower_limb', '上焦', ['脚踝', '踝部'], [
+  M('SP', '足太阴商丘在内踝前下', ['商丘']),
+  M('KI', '足少阴太溪、大钟、水泉、照海在内踝后', ['太溪','大钟','水泉','照海']),
+  M('LR', '足厥阴中封在内踝前', ['中封']),
+  M('BL', '足太阳昆仑、申脉、仆参在外踝后下', ['昆仑','申脉','仆参']),
+  M('GB', '足少阳丘墟在外踝前下方', ['丘墟']),
+  M('ST', '足阳明解溪在踝前正中', ['解溪'])
+], '踝为足三阴三阳交会，踝对腕：太阴取太渊，阳明取阳溪，厥阴取大陵。');
+
+R('ankle_med', '内踝', 'ankle', '上焦', ['内踝'], [
+  M('SP', '足太阴商丘在内踝前下方', ['商丘']),
+  M('KI', '足少阴太溪、大钟、水泉、照海', ['太溪','大钟','水泉','照海']),
+  M('LR', '足厥阴中封', ['中封'])
+]);
+
+R('ankle_lat', '外踝', 'ankle', '上焦', ['外踝'], [
+  M('BL', '足太阳昆仑、申脉、仆参、金门', ['昆仑','申脉','仆参','金门']),
+  M('GB', '足少阳丘墟', ['丘墟'])
+]);
+
+R('ankle_front', '踝前', 'ankle', '上焦', ['脚腕前'], [
+  M('ST', '足阳明解溪在踝前正中', ['解溪']),
+  M('LR', '足厥阴中封', ['中封'])
+]);
+
+R('foot', '足', 'lower_limb', '上焦', ['脚'], [
+  M('ST', '足阳明冲阳、陷谷、内庭、厉兑', ['冲阳','陷谷','内庭','厉兑']),
+  M('GB', '足少阳足临泣、地五会、侠溪、足窍阴', ['足临泣','地五会','侠溪','足窍阴']),
+  M('BL', '足太阳京骨、束骨、足通谷、至阴', ['京骨','束骨','足通谷','至阴']),
+  M('LR', '足厥阴太冲、行间、大敦', ['太冲','行间','大敦']),
+  M('KI', '足少阴涌泉、然谷', ['涌泉','然谷'])
+], '头面对应足；足部问题取对侧足或手。');
+
+R('dorsum_foot', '足背', 'foot', '上焦', ['脚背'], [
+  M('ST', '足阳明冲阳、陷谷、内庭', ['冲阳','陷谷','内庭']),
+  M('GB', '足少阳足临泣、地五会、侠溪', ['足临泣','地五会','侠溪']),
+  M('BL', '足太阳京骨、束骨、足通谷', ['京骨','束骨','足通谷']),
+  M('LR', '足厥阴太冲、行间', ['太冲','行间'])
+]);
+
+R('sole', '足底', 'foot', '上焦', ['脚底', '脚心'], [
+  M('KI', '足少阴涌泉在足心、然谷在舟骨粗隆下', ['涌泉','然谷'])
+], '足底以足少阴为主，取手少阴（少府）；偏外侧加足太阳（后溪）。');
+
+R('heel', '足跟', 'foot', '上焦', ['脚后跟'], [
+  M('KI', '足少阴太溪、大钟在跟腱内侧', ['太溪','大钟']),
+  M('BL', '足太阳昆仑、仆参在跟腱外侧', ['昆仑','仆参'])
+], '足跟痛多从足少阴（少府）、足太阳（后溪）论治；足跟偏外侧偏太阳。');
+
+R('toes', '足趾', 'foot', '上焦', ['脚趾'], [
+  M('SP', '足太阴起于大趾内侧隐白', ['隐白']),
+  M('LR', '足厥阴起于大趾外侧大敦', ['大敦']),
+  M('ST', '足阳明止于第二趾外侧厉兑', ['厉兑']),
+  M('GB', '足少阳止于第四趾外侧足窍阴', ['足窍阴']),
+  M('BL', '足太阳止于小趾外侧至阴', ['至阴']),
+  M('KI', '足少阴起于足小趾下，斜走足心', ['涌泉'])
+]);
+
+/* ---------------- 会阴 · 生殖 ---------------- */
+R('perineum', '会阴', 'body', '下焦', ['会阴部', '裆部'], [
+  M('CV', '任脉起于胞中，下出会阴，会阴穴正在两阴之间', ['会阴']),
+  M('GV', '督脉起于胞中，下出会阴，长强在尾骨下', ['长强']),
+  M('LR', '足厥阴绕阴器，抵小腹', []),
+  M('CHONG', '冲脉起于胞中，下出会阴', [])
+], '会阴为任、督、冲三脉同起之处，足厥阴环阴器。');
+
+R('genitalia', '生殖器', 'body', '下焦', ['外生殖器', '阴部'], [
+  M('LR', '足厥阴环阴器，抵小腹', []),
+  M('CV', '任脉下出会阴，上毛际，主胞胎', ['曲骨']),
+  M('GV', '督脉循阴器，系廷孔', []),
+  M('CHONG', '冲脉起于胞中，为十二经之海', [])
+], '前阴为宗筋之所聚：足厥阴、任脉、督脉、冲脉为主；小腹以少阴为主（通里）。');
+
+R('penis', '阴茎', 'genitalia', '下焦', ['龟头'], [
+  M('LR', '足厥阴环阴器，筋脉所聚', []),
+  M('GV', '督脉循茎下至篡', []),
+  M('CV', '任脉主前阴', [])
+]);
+
+R('scrotum', '阴囊', 'genitalia', '下焦', ['睾丸囊'], [
+  M('LR', '足厥阴环阴器', []),
+  M('CV', '任脉下出会阴', [])
+]);
+
+R('testis', '睾丸', 'genitalia', '下焦', ['睾'], [
+  M('LR', '足厥阴环阴器，抵小腹', []),
+  M('CHONG', '冲脉与生殖相关', [])
+]);
+
+R('vulva', '女阴', 'genitalia', '下焦', ['外阴', '阴户'], [
+  M('LR', '足厥阴环阴器', []),
+  M('CV', '任脉主胞胎，下出会阴', []),
+  M('CHONG', '冲脉起于胞中', [])
+]);
+
+R('vagina', '阴道', 'genitalia', '下焦', ['产道'], [
+  M('LR', '足厥阴环阴器', []),
+  M('CV', '任脉主胞胎', []),
+  M('CHONG', '冲脉起于胞中，为血海', [])
+]);
+
+R('anus', '肛门', 'genitalia', '下焦', ['肛'], [
+  M('GV', '督脉长强在尾骨尖下', ['长强']),
+  M('BL', '足太阳会阳在尾骨旁', ['会阳'])
+]);
+
+R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
+  M('CV', '任脉主前阴，曲骨、中极', ['曲骨','中极']),
+  M('LR', '足厥阴环阴器', [])
+]);
+})();
+</script>
+<script>/* ============================================================
+   内针寻经 · 应用逻辑（无框架）
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const REGIONS = window.REGIONS || [];
+  const MERIDIANS = window.MERIDIANS || [];
+  const RMAP = {};
+  REGIONS.forEach(r => { RMAP[r.id] = r; });
+  const MMAP = {};
+  MERIDIANS.forEach(m => { MMAP[m.id] = m; });
+
+  const CHILDREN = {};
+  REGIONS.forEach(r => {
+    if (r.parent) (CHILDREN[r.parent] = CHILDREN[r.parent] || []).push(r.id);
+  });
+  const childrenOf = id => (CHILDREN[id] || []).map(x => RMAP[x]).filter(Boolean);
+
+  const ROOTS = ['head', 'neck', 'chest', 'back', 'upper_limb', 'lower_limb', 'perineum'];
+
+  /* 常见说法 → 部位（便于搜索） */
+  const EXTRA_ALIAS = {
+    temple: ['偏头痛', '太阳穴痛', '头两侧痛'],
+    nape: ['落枕', '富贵包', '项强', '脖子僵硬'],
+    scapula: ['肩胛缝', '肩胛骨缝', '后背疼'],
+    lumbar: ['腰痛', '腰酸', '腰突'],
+    knee: ['膝盖痛', '膝关节痛', '膝痛'],
+    heel: ['足跟痛', '脚后跟痛'],
+    sole: ['足底痛', '脚底痛'],
+    eye: ['眼干', '眼涩', '眼疲劳', '飞蚊症', '目赤'],
+    nose: ['鼻塞', '鼻炎', '流鼻涕', '鼻出血'],
+    ear: ['耳鸣', '耳聋', '耳朵痛'],
+    teeth: ['牙痛', '牙疼'],
+    tmj: ['挂钩痛', '张嘴痛', '颞颌关节紊乱'],
+    ankle: ['脚踝痛', '崴脚'],
+    wrist: ['手腕痛', '腱鞘炎'],
+    lower_abdomen: ['痛经', '小腹痛', '月经痛'],
+    throat: ['咽痛', '嗓子痛', '梅核气'],
+    chest: ['胸闷', '心悸', '胸痛'],
+    occiput: ['后脑勺痛', '枕大神经痛'],
+    forehead: ['前额痛', '眉棱骨痛'],
+    vertex: ['头顶痛'],
+    shoulder: ['肩周炎', '肩膀痛', '肩痛'],
+    elbow: ['网球肘', '高尔夫球肘'],
+    calf: ['小腿痛', '小腿抽筋'],
+    foot: ['脚痛', '足痛'],
+    hand: ['手痛', '手麻'],
+    perineum: ['会阴痛', '裆部'],
+    genitalia: ['外阴', '阴部'],
+    hypochondrium: ['胁痛', '岔气'],
+    epigastrium: ['胃痛', '胃胀', '反酸'],
+    umbilicus: ['脐周痛', '肚子痛']
+  };
+  Object.keys(EXTRA_ALIAS).forEach(id => {
+    if (RMAP[id]) RMAP[id].alias = (RMAP[id].alias || []).concat(EXTRA_ALIAS[id]);
+  });
+  REGIONS.forEach(r => { if (r.alias) r.alias = [...new Set(r.alias)]; });
+
+  /* 老师相关视频（案例） */
+  const CASES = {
+    temple: [['63210 偏头痛详解', 'BV18dpu6KEjA'], ['两种头痛的缓解', 'BV1b5Hv6KEXV']],
+    nape: [['落枕的 63210 辨证', 'BV19wxq6oEsD'], ['身体正中（督脉）落枕', 'BV16bxx6zEsK'], ['富贵包', 'BV1tmsS6DERo']],
+    scapula: [['肩胛骨缝取穴思路', 'BV1bLC8zdEBG'], ['落枕、肩胛骨缝', 'BV1tH4P6ZET6'], ['肩胛骨缝按揉', 'BV1MT1LzXEmG']],
+    lumbar: [['腰部不适 63210 详解', 'BV1siWH6hEjf'], ['腰背委中求', 'BV1bJnh6pENH']],
+    knee: [['膝盖疼痛取穴', 'BV1wdx96REu3']],
+    heel: [['足底、足跟痛', 'BV12dWo6eEUa'], ['足跟足底及腰痛', 'BV1avyDz4EkT']],
+    eye: [['眼干眼涩眼疲劳', 'BV1QWCBzpEA7'], ['飞蚊症', 'BV1Na1xzjE2k']],
+    nose: [['鼻子不适 63210', 'BV1QeCMzPEwS'], ['一穴缓解鼻炎', 'BV1WwHp6dEWU']],
+    ear: [['耳朵的 63210 辨证', 'BV1Hb1kzpEm9']],
+    teeth: [['面口合谷收（牙痛）', 'BV1E2pm6dEbi']],
+    tmj: [['颞下颌关节 63210', 'BV1C94z6XE9F']],
+    ankle: [['脚踝不适 63210', 'BV1J8yezdEW9']],
+    wrist: [['脚踝不适（腕踝同气）', 'BV1J8yezdEW9']],
+    lower_abdomen: [['缓解痛经的两个穴位', 'BV1XYpd6qEb9']],
+    head: [['63210 总纲（偏头痛例）', 'BV18dpu6KEjA']],
+    knee: [['膝盖疼痛取穴', 'BV1wdx96REu3'], ['头两侧、膝盖怕凉', 'BV1Tq1TzcE4T']]
+  };
+
+  /* 首页常见症状 */
+  const SYMPTOMS = [
+    ['偏头痛', 'temple'], ['落枕', 'nape'], ['肩胛缝痛', 'scapula'], ['腰痛', 'lumbar'],
+    ['膝盖痛', 'knee'], ['足跟痛', 'heel'], ['眼干眼涩', 'eye'], ['鼻塞鼻炎', 'nose'],
+    ['耳鸣', 'ear'], ['牙痛', 'teeth'], ['颞颌关节痛', 'tmj'], ['脚踝痛', 'ankle'],
+    ['手腕痛', 'wrist'], ['痛经', 'lower_abdomen'], ['咽痛', 'throat'], ['胸闷', 'chest']
+  ];
+
+
+  /* ---------- 小工具 ---------- */
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('nzx.' + k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('nzx.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let favors = store.get('favs', []);
+  const isFav = id => favors.includes(id);
+  function toggleFav(id) {
+    if (isFav(id)) favors = favors.filter(x => x !== id);
+    else favors = favors.concat(id);
+    store.set('favs', favors);
+  }
+
+  const SJ_CLS = { '上焦': 'up', '中焦': 'mid', '下焦': 'down' };
+  const sjBadge = sj => sj && SJ_CLS[sj] ? `<span class="badge ${SJ_CLS[sj]}">${sj}</span>` : '';
+
+  const md = id => MMAP[id];
+  function merColor(id) { const m = MMAP[id]; return m ? m.color : '#999'; }
+
+  /* ---------- 图标 ---------- */
+  const I = {
+    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    star: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.3 6.5 20.2l1.1-6.2L3 9.6l6.3-.9L12 3Z"/></svg>',
+    starOn: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.3 6.5 20.2l1.1-6.2L3 9.6l6.3-.9L12 3Z"/></svg>',
+    book: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 0 4 23V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>'
+  };
+
+  /* ---------- 人体图 ---------- */
+  const BODY_VIEWS = { front: '正面', back: '背面', face: '头面' };
+
+  function silhouetteFront() {
+    return `
+    <g class="fig">
+      <rect x="76" y="138" width="26" height="108" rx="13" fill="#EFE5D3" transform="rotate(4 89 210)"/>
+      <rect x="198" y="138" width="26" height="108" rx="13" fill="#EFE5D3" transform="rotate(-4 211 210)"/>
+      <rect x="70" y="242" width="24" height="100" rx="12" fill="#EFE5D3" transform="rotate(4 82 292)"/>
+      <rect x="206" y="242" width="24" height="100" rx="12" fill="#EFE5D3" transform="rotate(-4 218 292)"/>
+      <rect x="64" y="338" width="22" height="50" rx="11" fill="#EFE5D3" transform="rotate(4 75 363)"/>
+      <rect x="214" y="338" width="22" height="50" rx="11" fill="#EFE5D3" transform="rotate(-4 225 363)"/>
+
+      <rect x="106" y="388" width="42" height="122" rx="21" fill="#EFE5D3"/>
+      <rect x="152" y="388" width="42" height="122" rx="21" fill="#EFE5D3"/>
+      <rect x="112" y="506" width="34" height="116" rx="17" fill="#EFE5D3"/>
+      <rect x="154" y="506" width="34" height="116" rx="17" fill="#EFE5D3"/>
+      <rect x="106" y="616" width="30" height="40" rx="12" fill="#EFE5D3"/>
+      <rect x="164" y="616" width="30" height="40" rx="12" fill="#EFE5D3"/>
+
+      <path d="M134,346 L166,346 C176,346 184,356 186,368 L188,384 C188,398 178,406 164,406 L136,406 C122,406 112,398 112,384 L114,368 C116,356 124,346 134,346 Z" fill="#EFE5D3"/>
+      <path d="M150,112 C130,112 116,120 110,136 C104,152 102,170 100,188 L96,244 C94,262 98,278 104,292 L108,320 C110,338 120,348 136,350 L164,350 C180,348 190,338 192,320 L196,292 C202,278 206,262 204,244 L200,188 C198,170 196,152 190,136 C184,120 170,112 150,112 Z" fill="#EFE5D3"/>
+
+      <rect x="136" y="98" width="28" height="20" rx="8" fill="#EFE5D3"/>
+      <ellipse cx="150" cy="64" rx="33" ry="40" fill="#EFE5D3"/>
+      <ellipse cx="116" cy="68" rx="7" ry="12" fill="#E9DCC6"/>
+      <ellipse cx="184" cy="68" rx="7" ry="12" fill="#E9DCC6"/>
+    </g>
+    <g class="figline">
+      <path d="M150,30 L150,96" opacity=".35"/>
+      <path d="M112,120 C124,126 136,128 150,128 C164,128 176,126 188,120" opacity=".45"/>
+      <path d="M150,130 L150,344" opacity=".22" stroke-dasharray="3 5"/>
+      <ellipse cx="150" cy="272" rx="2.2" ry="2.2" fill="#C9B79A" stroke="none"/>
+      <path d="M126,198 a4,4 0 1 0 .1,0" fill="#E0D2BB" stroke="none"/>
+      <path d="M170,198 a4,4 0 1 0 .1,0" fill="#E0D2BB" stroke="none"/>
+    </g>`;
+  }
+
+  function zonesFront() {
+    const z = (r, shape) => shape.replace(/^<([a-zA-Z]+)/, (m0, tag) =>
+      `<${tag} class="zone" data-r="${r}" tabindex="0" role="button" aria-label="${esc(RMAP[r] ? RMAP[r].name : r)}"`);
+    return `
+      ${z('head', '<ellipse cx="150" cy="64" rx="34" ry="41"/>')}
+      ${z('neck', '<rect x="134" y="96" width="32" height="24" rx="9"/>')}
+      ${z('shoulder', '<ellipse cx="98" cy="143" rx="20" ry="16"/>')}
+      ${z('shoulder', '<ellipse cx="202" cy="143" rx="20" ry="16"/>')}
+      ${z('axilla', '<ellipse cx="105" cy="172" rx="9" ry="12"/>')}
+      ${z('axilla', '<ellipse cx="195" cy="172" rx="9" ry="12"/>')}
+      ${z('upper_arm', '<rect x="76" y="150" width="26" height="92" rx="13" transform="rotate(4 89 196)"/>')}
+      ${z('upper_arm', '<rect x="198" y="150" width="26" height="92" rx="13" transform="rotate(-4 211 196)"/>')}
+      ${z('elbow', '<ellipse cx="84" cy="248" rx="15" ry="13"/>')}
+      ${z('elbow', '<ellipse cx="216" cy="248" rx="15" ry="13"/>')}
+      ${z('forearm', '<rect x="70" y="256" width="24" height="82" rx="12" transform="rotate(4 82 297)"/>')}
+      ${z('forearm', '<rect x="206" y="256" width="24" height="82" rx="12" transform="rotate(-4 218 297)"/>')}
+      ${z('wrist', '<ellipse cx="78" cy="342" rx="13" ry="9"/>')}
+      ${z('wrist', '<ellipse cx="222" cy="342" rx="13" ry="9"/>')}
+      ${z('hand', '<rect x="64" y="348" width="22" height="40" rx="11" transform="rotate(4 75 368)"/>')}
+      ${z('hand', '<rect x="214" y="348" width="22" height="40" rx="11" transform="rotate(-4 225 368)"/>')}
+      ${z('chest', '<rect x="90" y="122" width="120" height="96" clip-path="url(#torsoClip)"/>')}
+      ${z('epigastrium', '<rect x="90" y="218" width="120" height="50" clip-path="url(#torsoClip)"/>')}
+      ${z('umbilicus', '<rect x="90" y="268" width="120" height="34" clip-path="url(#torsoClip)"/>')}
+      ${z('lower_abdomen', '<rect x="90" y="302" width="120" height="48" clip-path="url(#torsoClip)"/>')}
+      ${z('groin', '<rect x="104" y="346" width="92" height="16" clip-path="url(#pelvisClip)"/>')}
+      ${z('perineum', '<ellipse cx="150" cy="406" rx="13" ry="7"/>')}
+      ${z('thigh', '<rect x="106" y="390" width="42" height="112" rx="21"/>')}
+      ${z('thigh', '<rect x="152" y="390" width="42" height="112" rx="21"/>')}
+      ${z('knee', '<ellipse cx="127" cy="508" rx="20" ry="16"/>')}
+      ${z('knee', '<ellipse cx="173" cy="508" rx="20" ry="16"/>')}
+      ${z('calf', '<rect x="112" y="520" width="34" height="98" rx="17"/>')}
+      ${z('calf', '<rect x="154" y="520" width="34" height="98" rx="17"/>')}
+      ${z('ankle', '<ellipse cx="129" cy="616" rx="15" ry="10"/>')}
+      ${z('ankle', '<ellipse cx="171" cy="616" rx="15" ry="10"/>')}
+      ${z('foot', '<rect x="106" y="622" width="30" height="34" rx="12"/>')}
+      ${z('foot', '<rect x="164" y="622" width="30" height="34" rx="12"/>')}
+    `;
+  }
+
+  function silhouetteBack() {
+    return `
+    <g class="fig">
+      <rect x="76" y="138" width="26" height="108" rx="13" fill="#EFE5D3" transform="rotate(4 89 210)"/>
+      <rect x="198" y="138" width="26" height="108" rx="13" fill="#EFE5D3" transform="rotate(-4 211 210)"/>
+      <rect x="70" y="242" width="24" height="100" rx="12" fill="#EFE5D3" transform="rotate(4 82 292)"/>
+      <rect x="206" y="242" width="24" height="100" rx="12" fill="#EFE5D3" transform="rotate(-4 218 292)"/>
+      <rect x="64" y="338" width="22" height="50" rx="11" fill="#EFE5D3" transform="rotate(4 75 363)"/>
+      <rect x="214" y="338" width="22" height="50" rx="11" fill="#EFE5D3" transform="rotate(-4 225 363)"/>
+      <rect x="106" y="388" width="42" height="122" rx="21" fill="#EFE5D3"/>
+      <rect x="152" y="388" width="42" height="122" rx="21" fill="#EFE5D3"/>
+      <rect x="112" y="506" width="34" height="116" rx="17" fill="#EFE5D3"/>
+      <rect x="154" y="506" width="34" height="116" rx="17" fill="#EFE5D3"/>
+      <rect x="106" y="616" width="30" height="40" rx="12" fill="#EFE5D3"/>
+      <rect x="164" y="616" width="30" height="40" rx="12" fill="#EFE5D3"/>
+      <path d="M134,346 L166,346 C176,346 184,356 186,368 L188,384 C188,398 178,406 164,406 L136,406 C122,406 112,398 112,384 L114,368 C116,356 124,346 134,346 Z" fill="#EFE5D3"/>
+      <path d="M150,112 C130,112 116,120 110,136 C104,152 102,170 100,188 L96,244 C94,262 98,278 104,292 L108,320 C110,338 120,348 136,350 L164,350 C180,348 190,338 192,320 L196,292 C202,278 206,262 204,244 L200,188 C198,170 196,152 190,136 C184,120 170,112 150,112 Z" fill="#EFE5D3"/>
+      <rect x="136" y="98" width="28" height="20" rx="8" fill="#EFE5D3"/>
+      <ellipse cx="150" cy="64" rx="33" ry="40" fill="#EFE5D3"/>
+    </g>
+    <g class="figline">
+      <path d="M150,26 L150,96" opacity=".3"/>
+      <path d="M150,112 L150,404" opacity=".28" stroke-dasharray="3 4"/>
+      <path d="M108,150 C104,200 102,250 104,300" opacity=".25"/>
+      <path d="M192,150 C196,200 198,250 196,300" opacity=".25"/>
+      <path d="M110,388 a8,8 0 0 0 0,16" opacity=".0"/>
+    </g>`;
+  }
+
+  function zonesBack() {
+    const z = (r, shape) => shape.replace(/^<([a-zA-Z]+)/, (m0, tag) =>
+      `<${tag} class="zone" data-r="${r}" tabindex="0" role="button" aria-label="${esc(RMAP[r] ? RMAP[r].name : r)}"`);
+    return `
+      ${z('occiput', '<ellipse cx="150" cy="70" rx="30" ry="24"/>')}
+      ${z('nape', '<rect x="132" y="94" width="36" height="28" rx="9"/>')}
+      ${z('shoulder', '<ellipse cx="98" cy="143" rx="20" ry="16"/>')}
+      ${z('shoulder', '<ellipse cx="202" cy="143" rx="20" ry="16"/>')}
+      ${z('upper_arm', '<rect x="76" y="150" width="26" height="92" rx="13" transform="rotate(4 89 196)"/>')}
+      ${z('upper_arm', '<rect x="198" y="150" width="26" height="92" rx="13" transform="rotate(-4 211 196)"/>')}
+      ${z('elbow', '<ellipse cx="84" cy="248" rx="15" ry="13"/>')}
+      ${z('elbow', '<ellipse cx="216" cy="248" rx="15" ry="13"/>')}
+      ${z('forearm', '<rect x="70" y="256" width="24" height="82" rx="12" transform="rotate(4 82 297)"/>')}
+      ${z('forearm', '<rect x="206" y="256" width="24" height="82" rx="12" transform="rotate(-4 218 297)"/>')}
+      ${z('wrist', '<ellipse cx="78" cy="342" rx="13" ry="9"/>')}
+      ${z('wrist', '<ellipse cx="222" cy="342" rx="13" ry="9"/>')}
+      ${z('hand', '<rect x="64" y="348" width="22" height="40" rx="11" transform="rotate(4 75 368)"/>')}
+      ${z('hand', '<rect x="214" y="348" width="22" height="40" rx="11" transform="rotate(-4 225 368)"/>')}
+      ${z('scapula', '<ellipse cx="112" cy="168" rx="22" ry="28"/>')}
+      ${z('scapula', '<ellipse cx="188" cy="168" rx="22" ry="28"/>')}
+      ${z('interscapular', '<rect x="138" y="150" width="24" height="70" rx="10"/>')}
+      ${z('back', '<rect x="96" y="124" width="108" height="112" clip-path="url(#torsoClip)"/>')}
+      ${z('lumbar', '<rect x="100" y="252" width="100" height="62" clip-path="url(#torsoClip)"/>')}
+      ${z('sacrum', '<rect x="124" y="330" width="52" height="48" rx="14"/>')}
+      ${z('buttock', '<ellipse cx="128" cy="372" rx="24" ry="20"/>')}
+      ${z('buttock', '<ellipse cx="172" cy="372" rx="24" ry="20"/>')}
+      ${z('thigh', '<rect x="106" y="390" width="42" height="112" rx="21"/>')}
+      ${z('thigh', '<rect x="152" y="390" width="42" height="112" rx="21"/>')}
+      ${z('popliteal', '<ellipse cx="127" cy="508" rx="19" ry="15"/>')}
+      ${z('popliteal', '<ellipse cx="173" cy="508" rx="19" ry="15"/>')}
+      ${z('calf', '<rect x="112" y="520" width="34" height="98" rx="17"/>')}
+      ${z('calf', '<rect x="154" y="520" width="34" height="98" rx="17"/>')}
+      ${z('ankle', '<ellipse cx="129" cy="616" rx="15" ry="10"/>')}
+      ${z('ankle', '<ellipse cx="171" cy="616" rx="15" ry="10"/>')}
+      ${z('heel', '<rect x="108" y="624" width="28" height="26" rx="10"/>')}
+      ${z('heel', '<rect x="164" y="624" width="28" height="26" rx="10"/>')}
+      ${z('foot', '<rect x="118" y="646" width="46" height="14" rx="7"/>')}
+      ${z('foot', '<rect x="136" y="646" width="46" height="14" rx="7"/>')}
+    `;
+  }
+
+  function faceView() {
+    const z = (r, shape, label) => shape.replace(/^<([a-zA-Z]+)/, (m0, tag) =>
+      `<${tag} class="zone" data-r="${r}" tabindex="0" role="button" aria-label="${esc(label || r)}"`);
+    return `
+    <g class="fig">
+      <ellipse cx="45" cy="180" rx="17" ry="30" fill="#EFE5D3"/>
+      <ellipse cx="255" cy="180" rx="17" ry="30" fill="#EFE5D3"/>
+      <ellipse cx="150" cy="180" rx="102" ry="132" fill="#EFE5D3"/>
+      <path d="M110,300 C120,330 135,342 150,342 C165,342 180,330 190,300" fill="#EFE5D3"/>
+    </g>
+    <g class="figline">
+      <path d="M150,50 L150,120" opacity=".18" stroke-dasharray="3 5"/>
+    </g>
+    ${z('forehead', '<rect x="80" y="56" width="140" height="52" rx="24"/>', '前额')}
+    ${z('temple', '<ellipse cx="70" cy="138" rx="20" ry="30"/>', '左侧颞部')}
+    ${z('temple', '<ellipse cx="230" cy="138" rx="20" ry="30"/>', '右侧颞部')}
+    ${z('eyebrow', '<rect x="96" y="136" width="46" height="12" rx="6"/>', '左眉')}
+    ${z('eyebrow', '<rect x="158" y="136" width="46" height="12" rx="6"/>', '右眉')}
+    ${z('eye', '<ellipse cx="118" cy="160" rx="24" ry="14"/>', '左眼')}
+    ${z('eye', '<ellipse cx="182" cy="160" rx="24" ry="14"/>', '右眼')}
+    ${z('nose', '<path d="M150,168 L138,216 C144,224 156,224 162,216 Z"/>', '鼻')}
+    ${z('cheek', '<ellipse cx="106" cy="216" rx="26" ry="26"/>', '左颊')}
+    ${z('cheek', '<ellipse cx="194" cy="216" rx="26" ry="26"/>', '右颊')}
+    ${z('mouth', '<ellipse cx="150" cy="252" rx="34" ry="16"/>', '口')}
+    ${z('ear', '<ellipse cx="46" cy="180" rx="16" ry="28"/>', '左耳')}
+    ${z('ear', '<ellipse cx="254" cy="180" rx="16" ry="28"/>', '右耳')}
+    ${z('tmj', '<circle cx="96" cy="206" r="15"/>', '左颞下颌关节')}
+    ${z('tmj', '<circle cx="204" cy="206" r="15"/>', '右颞下颌关节')}
+    ${z('jaw', '<rect x="112" y="286" width="76" height="42" rx="20"/>', '下颌')}
+    ${z('throat', '<rect x="128" y="330" width="44" height="34" rx="14"/>', '咽喉')}
+    `;
+  }
+
+  function bodyMap(view) {
+    const vb = view === 'face' ? '0 0 300 380' : '0 0 300 700';
+    const body = view === 'face' ? faceView() : (view === 'back' ? silhouetteBack() + zonesBack() : silhouetteFront() + zonesFront());
+    return `<svg viewBox="${vb}" role="img" aria-label="人体部位图">
+      <defs>
+        <clipPath id="torsoClip"><path d="M150,112 C130,112 116,120 110,136 C104,152 102,170 100,188 L96,244 C94,262 98,278 104,292 L108,320 C110,338 120,348 136,350 L164,350 C180,348 190,338 192,320 L196,292 C202,278 206,262 204,244 L200,188 C198,170 196,152 190,136 C184,120 170,112 150,112 Z"/></clipPath>
+        <clipPath id="pelvisClip"><path d="M134,346 L166,346 C176,346 184,356 186,368 L188,384 C188,398 178,406 164,406 L136,406 C122,406 112,398 112,384 L114,368 C116,356 124,346 134,346 Z"/></clipPath>
+      </defs>
+      ${body}
+    </svg>`;
+  }
+
+  /* ---------- 首页 ---------- */
+  const HOME_GROUPS = [
+    { t: '头面 · 五官', ids: ['head', 'eye', 'nose', 'mouth', 'ear', 'tongue', 'teeth', 'throat', 'tmj'] },
+    { t: '颈项 · 肩背', ids: ['neck', 'nape', 'occiput', 'shoulder', 'scapula', 'back', 'lumbar'] },
+    { t: '胸腹 · 胁肋', ids: ['chest', 'hypochondrium', 'epigastrium', 'umbilicus', 'lower_abdomen', 'groin'] },
+    { t: '上肢', ids: ['wrist', 'elbow', 'forearm', 'hand', 'fingers', 'axilla'] },
+    { t: '下肢', ids: ['knee', 'ankle', 'calf', 'foot', 'heel', 'thigh', 'hip'] },
+    { t: '会阴 · 生殖', ids: ['perineum', 'genitalia', 'anus', 'sacrum', 'buttock'] }
+  ];
+
+  let mapView = store.get('mapView', 'front');
+
+  /* ---------- 自测 ---------- */
+  let quiz = { region: null, sel: new Set(), answered: false, score: store.get('quizScore', { ok: 0, all: 0 }) };
+  function pickQuiz() {
+    const pool = REGIONS.filter(r => (r.m || []).length >= 1 && (r.m || []).length <= 6 && r.id !== 'body');
+    quiz.region = pool[Math.floor(Math.random() * pool.length)];
+    quiz.sel = new Set();
+    quiz.answered = false;
+  }
+  function checkQuiz() {
+    if (!quiz.region || quiz.answered) return;
+    const right = new Set((quiz.region.m || []).map(x => x.m));
+    let ok = right.size === quiz.sel.size;
+    right.forEach(id => { if (!quiz.sel.has(id)) ok = false; });
+    quiz.answered = true;
+    quiz.score.all += 1;
+    if (ok) quiz.score.ok += 1;
+    store.set('quizScore', quiz.score);
+    render();
+  }
+
+
+  function viewHome() {
+    const groups = HOME_GROUPS.map(g => {
+      const chips = g.ids.map(id => RMAP[id]).filter(Boolean).map(r =>
+        `<a class="chip" href="#/r/${r.id}">${esc(r.name)}</a>`).join('');
+      return `<div class="group"><div class="gtitle">${g.t}</div><div class="chips">${chips}</div></div>`;
+    }).join('');
+
+    return `<div class="view">
+      <div class="topbar">
+        <div class="logo"><span>内针</span><span>寻经</span></div>
+        <div class="brand"><h1>内针寻经</h1><p>按部位查经络 · 63210 辨证</p></div>
+        <div class="topbtn">
+          <button class="iconbtn" id="favBtn" aria-label="收藏">${I.star}</button>
+        </div>
+      </div>
+
+      <div class="searchwrap">
+        <label class="search">${I.search}
+          <input id="q" type="search" placeholder="搜部位 / 经络 / 穴位，如：膝盖、会阴、听宫" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="mapcard">
+        <div class="maphead">
+          <b>点身体，查经络</b>
+          <div class="seg" id="mapSeg">
+            ${Object.keys(BODY_VIEWS).map(v => `<button data-v="${v}" class="${mapView === v ? 'on' : ''}">${BODY_VIEWS[v]}</button>`).join('')}
+          </div>
+        </div>
+        <div class="mapstage" id="mapStage">${bodyMap(mapView)}</div>
+      </div>
+
+      ${ROOTS.length ? '' : ''}
+      <div class="sec"><h2>十二正经 · 任督</h2><span>按经络查</span></div>
+      <div class="chips" style="margin-bottom:6px">
+        ${MERIDIANS.filter(m => m.type === 'zheng').map(m =>
+          `<a class="chip" href="#/m/${m.id}" style="border-left:3px solid ${m.color}">${esc(m.short)}</a>`).join('')}
+      </div>
+      <div class="chips">
+        ${MERIDIANS.filter(m => m.type === 'qi' && (m.id === 'CV' || m.id === 'GV')).map(m =>
+          `<a class="chip" href="#/m/${m.id}" style="border-left:3px solid ${m.color}">${esc(m.short)}</a>`).join('')}
+        <a class="chip" href="#/63210" style="background:var(--accent-soft);border-color:#E4BDB4;color:var(--accent);font-weight:700">63210 助手 →</a>
+        <a class="chip" href="#/quiz" style="background:#EEF3E3;border-color:#CBD8B6;color:#4F6B2F;font-weight:700">自测 →</a>
+      </div>
+
+      <div class="sec"><h2>常见症状</h2><span>点到部位</span></div>
+      <div class="chips" style="margin-bottom:4px">
+        ${SYMPTOMS.map(([t, id]) => `<a class="chip sm" href="#/r/${id}">${esc(t)}</a>`).join('')}
+      </div>
+
+      ${groups}
+
+      <div class="notice">本工具用于学习与辨证思路梳理，不构成诊疗建议。<br>针刺请由执业医师操作。<br><a href="#/about" style="color:var(--accent);text-decoration:underline">关于 · 使用说明</a></div>
+    </div>`;
+  }
+
+  /* ---------- 部位页 ---------- */
+  function crumb(r) {
+    const chain = [];
+    let cur = r;
+    while (cur && cur.id !== 'body') { chain.unshift(cur); cur = cur.parent ? RMAP[cur.parent] : null; }
+    if (!chain.length) return '<a href="#/">首页</a><span>›</span><b>全身</b>';
+    return chain.map((x, i) => i === chain.length - 1
+      ? `<b>${esc(x.name)}</b>`
+      : `<a href="#/r/${x.id}">${esc(x.name)}</a>`).join('<span>›</span>');
+  }
+
+  function meridianCard(m, region) {
+    const M_ = md(m.m);
+    if (!M_) return '';
+    const pts = (m.pts || []).map(p => `<span class="pt">${esc(p)}</span>`).join('');
+    return `<div class="mcard">
+      <div class="mbar" style="background:${M_.color}"></div>
+      <div class="mbody">
+        <div class="mhead">
+          <a class="mname" href="#/m/${M_.id}">${esc(M_.name)}</a>
+          <span class="mtag">${esc(M_.hf)}${esc(M_.yy)}</span>
+        </div>
+        <div class="mseg">${esc(m.seg)}</div>
+        ${pts ? `<div class="pts">${pts}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function viewRegion(id) {
+    const r = RMAP[id];
+    if (!r) return viewMissing();
+    const kids = childrenOf(id);
+    const cards = (r.m || []).map(m => meridianCard(m, r)).join('');
+    const kidHtml = kids.length ? `<div class="sec"><h2>细分部位</h2><span>${kids.length} 个</span></div>
+      <div class="subgrid">${kids.map(k => `<a class="subchip" href="#/r/${k.id}"><i style="background:${(k.m && k.m[0] && md(k.m[0].m)) ? md(k.m[0].m).color : '#D6C8B2'}"></i>${esc(k.name)}</a>`).join('')}</div>` : '';
+
+    return `<div class="view">
+      <div class="crumb">${crumb(r)}</div>
+      <div class="rhero">
+        <div style="flex:1;min-width:0">
+          <h1>${esc(r.name)} ${sjBadge(r.sj)}</h1>
+          ${(r.alias && r.alias.length) ? `<div class="aliases">又称：${r.alias.map(esc).join(' · ')}</div>` : ''}
+        </div>
+        <button class="star ${isFav(id) ? 'on' : ''}" data-fav="${id}" aria-label="收藏">${isFav(id) ? I.starOn : I.star}</button>
+      </div>
+
+      <div class="sec"><h2>经过此处的经络</h2><span>${(r.m || []).length} 条</span></div>
+      ${cards || '<div class="card muted">暂未收录，欢迎补充。</div>'}
+      ${r.note ? `<div class="note"><b>提示：</b>${esc(r.note)}</div>` : ''}
+      ${(CASES[r.id] || []).length ? `<div class="sec"><h2>老师讲解</h2><span>B 站</span></div>
+      <div class="chips" style="margin-bottom:12px">${CASES[r.id].map(([t, bv]) =>
+        `<a class="chip sm" target="_blank" rel="noopener" href="https://www.bilibili.com/video/${bv}">▶ ${esc(t)}</a>`).join('')}</div>` : ''}
+      ${(() => { const t = treatFor(r); return t ? `<div class="card" style="padding:12px 14px">
+        <div class="muted">同气取穴（一律取健侧）</div>
+        <div style="font-size:14.5px;font-weight:650;margin-top:3px">${esc(t.up)}${t.dn !== t.up ? '，或 ' + esc(t.dn) : ''}</div>
+        <div class="muted" style="margin-top:2px">${esc(t.why)}</div>
+      </div>` : ''; })()}
+
+      <a class="chip" style="display:block;text-align:center;background:var(--accent);color:#FBEEDC;border-color:var(--accent);font-weight:700;padding:12px" href="#/63210/${id}">用 63210 分析这个部位 →</a>
+
+      ${kidHtml}
+      <div class="notice">穴位仅作定位索引，具体操作请以教材与师承为准。</div>
+    </div>`;
+  }
+
+  /* ---------- 经络页 ---------- */
+  function viewMeridian(id) {
+    const m = md(id);
+    if (!m) return viewMissing();
+    const rows = [];
+    REGIONS.forEach(r => {
+      (r.m || []).forEach(x => {
+        if (x.m === m.id) rows.push({ r, seg: x.seg, pts: x.pts });
+      });
+    });
+    const pts = m.points.map(p => `<span class="pt">${esc(p)}</span>`).join('');
+    const anc = (window.ANCHORS || {})[m.id];
+    const ancHtml = anc ? `<div class="sec"><h2>三焦定位点</h2><span>三点连线即本经走行</span></div>
+      <div class="card" style="padding:6px 14px">
+        ${anc.map(a => `<div class="regionrow" style="padding:9px 0">
+          <span class="badge ${SJ_CLS[a.k]}">${a.k}</span>
+          <span class="nm" style="font-weight:700">${esc(a.p)}</span>
+          <span class="sg" style="white-space:normal;flex:1">${esc(a.d)}</span>
+        </div>`).join('')}
+      </div>` : '';
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>${esc(m.name)}</b></div>
+      <div class="mhero">
+        <div class="mdot" style="background:${m.color}">${esc(m.short.slice(0, 2))}</div>
+        <div>
+          <h1>${esc(m.name)}</h1>
+          <div class="muted">${esc(m.hf)} · ${esc(m.yy)}${m.organ && m.organ !== '—' ? ' · 属' + esc(m.organ) : ''}${m.pair && MMAP[m.pair] ? ' · 表里：' + esc(MMAP[m.pair].name) : ''}</div>
+        </div>
+      </div>
+      <div class="card"><div class="course">${esc(m.course)}</div>
+      ${pts ? `<div class="sec" style="margin:12px 0 6px"><h2 style="font-size:13px">本经穴位</h2><span>${m.points.length} 穴</span></div><div class="pointlist">${pts}</div>` : ''}
+      </div>
+
+      ${ancHtml}
+
+      <div class="sec"><h2>经过的部位</h2><span>${rows.length} 处</span></div>
+      <div class="card regionlist">
+        ${rows.length ? rows.map(x => `<a class="regionrow" href="#/r/${x.r.id}">
+          <span class="nm">${esc(x.r.name)}</span>
+          <span class="sg">${esc(x.seg)}</span>
+          <span style="color:#C9B79A">›</span>
+        </a>`).join('') : '<div class="muted">暂无</div>'}
+      </div>
+      <div class="notice">循行描述为概要，完整循行以《灵枢·经脉》为准。</div>
+    </div>`;
+  }
+
+  /* ---------- 63210 ---------- */
+  function treatFor(r) {
+    if (!r) return null;
+    let cur = r;
+    while (cur.parent && cur.parent !== 'body') cur = RMAP[cur.parent];
+    const b = cur.id;
+    if (r.id === 'throat' || r.id === 'pharynx' || r.id === 'larynx')
+      return { up: '对侧腕', dn: '对侧踝', why: '脖颈属上焦之中，对腕踝' };
+    if (b === 'head') return { up: '对侧手（拳、手尖）', dn: '对侧足', why: '头对手、头对足' };
+    if (b === 'neck') return { up: '对侧腕', dn: '对侧踝', why: '脖子对腕踝' };
+    if (b === 'chest') return { up: '对侧前臂（内关区）', dn: '对侧小腿', why: '胸属上焦之下，对前臂' };
+    if (b === 'back') return { up: '对侧肘（小海）', dn: '对侧腘（委中）', why: '腰背委中求，中焦取肘膝' };
+    if (b === 'hypochondrium' || b === 'epigastrium' || b === 'umbilicus')
+      return { up: '对侧肘上下 1/2', dn: '对侧膝上下 1/2', why: '中焦对肘膝' };
+    if (b === 'lower_abdomen' || b === 'groin' || b === 'perineum' || b === 'genitalia' || b === 'sacrum' || b === 'buttock')
+      return { up: '对侧上臂（肩）', dn: '对侧大腿（胯）', why: '下焦对肩胯；取穴不便时可倒换上焦（腕）' };
+    if (b === 'upper_limb') {
+      if (r.id === 'shoulder' || r.id === 'axilla') return { up: '对侧胯（髋）', dn: '对侧胯（髋）', why: '肩胯同气' };
+      if (r.id === 'upper_arm') return { up: '对侧大腿', dn: '对侧大腿', why: '上臂对大腿' };
+      if (r.id === 'elbow') return { up: '对侧膝', dn: '对侧膝', why: '肘膝同气' };
+      if (r.id === 'forearm') return { up: '对侧小腿', dn: '对侧小腿', why: '前臂对小腿' };
+      if (r.id === 'wrist') return { up: '对侧踝', dn: '对侧踝', why: '腕踝同气' };
+      return { up: '对侧手 / 足', dn: '对侧足', why: '手对足' };
+    }
+    if (b === 'lower_limb') {
+      if (r.id === 'hip') return { up: '对侧肩', dn: '对侧肩', why: '髋肩同气' };
+      if (r.id === 'thigh') return { up: '对侧上臂', dn: '对侧上臂', why: '大腿对上臂' };
+      if (r.id === 'knee') return { up: '对侧肘', dn: '对侧肘', why: '膝肘同气' };
+      if (r.id === 'calf') return { up: '对侧前臂', dn: '对侧前臂', why: '小腿对前臂' };
+      if (r.id === 'ankle') return { up: '对侧腕', dn: '对侧腕', why: '踝腕同气' };
+      return { up: '对侧手（掌）', dn: '对侧手（掌）', why: '足对手' };
+    }
+    return null;
+  }
+
+  function view63210(rid) {
+    const r = rid ? RMAP[rid] : null;
+    const ms = r ? (r.m || []) : [];
+    const treat = treatFor(r);
+    const ancMap = window.ANCHORS || {};
+    const hints = (r && ms.length) ? ms.map(x => {
+      const a = (ancMap[x.m] || []).find(y => y.k === r.sj);
+      return a ? `<span class="opt optsm">${esc(md(x.m) ? md(x.m).short : x.m)} · ${esc(a.p)}</span>` : '';
+    }).filter(Boolean).join('') : '';
+
+    const steps = [];
+    steps.push(`<div class="stepline"><div class="stepnum">6</div><div class="stepcard">
+      <h4>六经：这个部位有哪几条经？</h4>
+      <p>${r ? `「${esc(r.name)}」经过：` + (ms.length ? ms.map(x => `<span class="hl">${esc(md(x.m) ? md(x.m).short : x.m)}</span>`).join('、') : '暂无记录') : '先选一个部位，系统会列出经过它的经络；一条一条试，一针一导引。'}</p>
+      <p class="muted" style="margin-top:4px">只辨六经，不入脏腑；同名经可互代（手阳明可代足阳明）。</p>
+      ${r && ms.length ? `<div class="optrow">${ms.map(x => `<a class="opt optsm" href="#/m/${x.m}">${esc(md(x.m) ? md(x.m).short : x.m)}</a>`).join('')}</div>` : ''}
+    </div></div>`);
+
+    steps.push(`<div class="stepline"><div class="stepnum">3</div><div class="stepcard">
+      <h4>三焦：病在哪一焦？</h4>
+      <p>${r ? `该部位属 <span class="hl">${esc(r.sj)}</span>。${treat ? '取' + esc(treat.up) + '（' + esc(treat.why) + '）。' : ''}` : '上焦：鸠尾以上（头面、颈项、胸、心肺）；中焦：鸠尾—神阙（上腹、脾胃肝胆）；下焦：神阙以下（下腹、腰骶、生殖、下肢）。背侧以肩胛下角连线（至阳）为界。'}</p>
+      ${r && treat ? `<div class="optrow"><span class="opt on">${esc(treat.up)}</span>${treat.dn !== treat.up ? `<span class="opt">${esc(treat.dn)}</span>` : ''}</div>` : ''}
+      ${hints ? `<div class="muted" style="margin-top:9px">该焦的经络定位点（从这附近找）：</div><div class="optrow">${hints}</div>` : ''}
+      ${r && r.id === 'head' ? '<p class="muted" style="margin-top:6px">上焦还能再三分：头＝上焦之上（对手/足），颈＝上焦之中（对腕/踝），胸＝上焦之下（对前臂）。</p>' : ''}
+    </div></div>`);
+
+    steps.push(`<div class="stepline"><div class="stepnum">2</div><div class="stepcard">
+      <h4>阴阳：上病下治，左病右治</h4>
+      <p>上病下治、下病上治；左病右治、右病左治。病在正中，男取左、女取右；也可上下倒换。</p>
+      <div class="optrow" id="sideRow">
+        <button class="opt" data-side="left">病在左 → 取右</button>
+        <button class="opt" data-side="right">病在右 → 取左</button>
+        <button class="opt" data-side="mid">病在正中 → 男左女右</button>
+      </div>
+    </div></div>`);
+
+    steps.push(`<div class="stepline"><div class="stepnum">1</div><div class="stepcard">
+      <h4>阿是：在同气区该经上找敏感点</h4>
+      <p>在选定的经络循行线上，用不轻不重的力点按，找那个“酸、麻、胀、痛”的点——不必死守穴位，也不做补泻。${r ? `本区可参考穴位：` + (ms.flatMap(x => x.pts || []).slice(0, 12).map(p => `<span class="hl">${esc(p)}</span>`).join('、') || '—') : ''}</p>
+    </div></div>`);
+
+    steps.push(`<div class="stepline"><div class="stepnum q">0</div><div class="stepcard">
+      <h4>导引：意到气到（“零”＝神）</h4>
+      <p>进针后让患者活动患处、深呼吸，即刻感受变化；每下一针都导引一次。<b>“63210”的 0 是神、是导引</b>。小导引＝感受患处；大导引＝接诊全程的眼神、语气与信心。</p>
+    </div></div>`);
+
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>63210 辨证</b></div>
+      <div class="rhero"><div style="flex:1">
+        <h1>63210</h1>
+        <div class="aliases">六经 → 三焦 → 阴阳 → 阿是 → 导引</div>
+      </div></div>
+      ${r ? `<div class="card" style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1"><div class="muted">当前部位</div><div style="font-size:17px;font-weight:700">${esc(r.name)} ${sjBadge(r.sj)}</div></div>
+        <a class="chip sm" href="#/r/${r.id}">看经络</a>
+      </div>` : `<div class="card muted">从任意部位页点「用 63210 分析」，这里会自动带入该部位的经络与三焦。</div>`}
+      ${steps.join('')}
+      <div class="sec"><h2>五总穴歌 · 63210 拆解</h2><span>经验穴</span></div>
+      <div class="card" style="padding:8px 14px">
+        ${[
+          ['面口合谷收', '阳明｜上焦（头→拳）｜右痛取左｜合谷附近阿是｜即刻感受牙痛变化'],
+          ['肚腹三里留', '阳明｜中焦｜居中男左女右｜曲池上2寸/手三里一带｜感受腹痛变化'],
+          ['头项寻列缺', '任脉（列缺通任脉）｜上焦（颈→腕）｜左病右治｜列缺附近｜活动颈椎'],
+          ['腰背委中求', '太阳｜中焦｜右病左治｜委中；改良取手太阳中焦“小海”｜轻扭腰'],
+          ['心胸内关谋', '厥阴｜上焦之下（前臂）｜居中男左女右｜两筋之间｜深呼吸'],
+          ['小腹循通理（扩展）', '少阴｜下焦倒换上焦｜男左女右｜通里一带｜感受小腹变化']
+        ].map(([k, v]) => `<div class="regionrow" style="padding:9px 0;align-items:flex-start">
+          <span class="nm" style="font-weight:700;min-width:6.2em">${k}</span>
+          <span class="sg" style="white-space:normal;flex:1">${v}</span>
+        </div>`).join('')}
+      </div>
+      <div class="sec"><h2>头痛分经 · 一图速查</h2><span>经验</span></div>
+      <div class="card" style="padding:8px 14px">
+        ${[['前额', '阳明', '合谷'], ['两侧 / 太阳穴', '少阳', '中渚'], ['后脑 / 项', '太阳·督脉', '后溪'], ['头顶 / 头里面', '厥阴', '劳宫']]
+          .map(([a,b,c]) => `<div class="regionrow" style="padding:8px 0"><span class="nm" style="min-width:7em">${a}</span><span class="sg" style="flex:1">${b}</span><span class="pt">${c}</span></div>`).join('')}
+      </div>
+      <div class="note" style="margin-top:14px"><b>同气的三条判据：</b>同名经、同三焦、同部位，三条同时成立才叫“同气”。<br><b>不应时：</b>阴阳倒换——下焦病可倒到上焦扎，中焦不应可倒到上焦。<br><b>记住：</b>63210 是思路，不是穴位表。老师反复强调“走出穴位，随心所欲而不逾矩”。</div>
+      <div class="notice">本页为学习辅助，不构成诊疗建议。</div>
+    </div>`;
+  }
+
+  /* ---------- 搜索 ---------- */
+  function searchAll(q) {
+    const s = q.trim().toLowerCase();
+    if (!s) return { regions: [], meridians: [], points: [] };
+    const regions = REGIONS.filter(r =>
+      r.name.toLowerCase().includes(s) ||
+      (r.alias || []).some(a => a.toLowerCase().includes(s)) ||
+      r.id.includes(s)
+    );
+    const meridians = MERIDIANS.filter(m =>
+      m.name.includes(s) || m.short.includes(s) || m.id.toLowerCase() === s
+    );
+    const points = [];
+    MERIDIANS.forEach(m => m.points.forEach(p => {
+      if (p.includes(s)) points.push({ p, m });
+    }));
+    return { regions, meridians, points };
+  }
+
+  function viewSearch(q) {
+    const res = searchAll(q);
+    const rc = res.regions.map(r => `<a class="subchip" href="#/r/${r.id}">${esc(r.name)}<span class="muted">${esc(r.sj)}</span></a>`).join('');
+    const mc = res.meridians.map(m => `<a class="subchip" href="#/m/${m.id}"><i style="background:${m.color}"></i>${esc(m.name)}</a>`).join('');
+    const pc = res.points.slice(0, 40).map(x => {
+      const rid = regionOfPoint(x.p, x.m.id);
+      return rid ? `<a class="subchip" href="#/r/${rid}">${esc(x.p)}<span class="muted">${esc(x.m.short)}</span></a>`
+                 : `<span class="subchip">${esc(x.p)}<span class="muted">${esc(x.m.short)}</span></span>`;
+    }).join('');
+    const total = res.regions.length + res.meridians.length + res.points.length;
+    return `<div class="view">
+      <div class="searchwrap" style="padding-top:14px">
+        <label class="search">${I.search}<input id="q2" type="search" value="${esc(q)}" placeholder="搜部位 / 经络 / 穴位"></label>
+      </div>
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>搜索「${esc(q)}」</b></div>
+      ${total === 0 ? `<div class="empty">没有找到「${esc(q)}」。<br>换个说法试试，如“膝盖”“会阴”“听宫”。</div>` : ''}
+      ${res.regions.length ? `<div class="sec"><h2>部位</h2><span>${res.regions.length}</span></div><div class="subgrid">${rc}</div>` : ''}
+      ${res.meridians.length ? `<div class="sec"><h2>经络</h2><span>${res.meridians.length}</span></div><div class="subgrid">${mc}</div>` : ''}
+      ${res.points.length ? `<div class="sec"><h2>穴位</h2><span>${res.points.length}</span></div><div class="subgrid">${pc}</div>` : ''}
+    </div>`;
+  }
+
+  function regionOfPoint(pt, mid) {
+    for (const r of REGIONS) {
+      for (const x of (r.m || [])) {
+        if (x.m === mid && (x.pts || []).includes(pt)) return r.id;
+      }
+    }
+    // 退而求其次：同经第一个部位
+    const r2 = REGIONS.find(r => (r.m || []).some(x => x.m === mid));
+    return r2 ? r2.id : '';
+  }
+
+  /* ---------- 收藏 ---------- */
+  function viewFav() {
+    const list = favors.map(id => RMAP[id]).filter(Boolean);
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>收藏</b></div>
+      <div class="rhero"><div><h1>收藏</h1><div class="aliases">常看的部位会留在这里</div></div></div>
+      ${list.length ? `<div class="subgrid">${list.map(r => `<a class="subchip" href="#/r/${r.id}">${esc(r.name)}<span class="muted">${esc(r.sj)}</span></a>`).join('')}</div>` : '<div class="empty">还没有收藏。在部位页点右上角的星。</div>'}
+    </div>`;
+  }
+
+  function viewMissing() {
+    return `<div class="view"><div class="empty">没有这个页面。<br><a class="chip" href="#/" style="margin-top:12px;display:inline-block">回首页</a></div></div>`;
+  }
+
+  function viewAbout() {
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>关于</b></div>
+      <div class="rhero"><div><h1>内针寻经</h1><div class="aliases">v1.0 · 按部位查经络 · 63210 辨证助手</div></div></div>
+      <div class="card">
+        <h3>为什么做这个</h3>
+        <p class="course">学黄帝内针，知道 63210，却常常卡在第一步：这个部位到底有哪几条经？市面上的经络 App 多按“一条经从起点到止点”展示，而临床是先有部位、再找经络。这个工具反过来：<b>先点部位，列出经过它的经络与穴位</b>，再按 63210 走一遍。</p>
+      </div>
+      <div class="card">
+        <h3>怎么用</h3>
+        <p class="course">① 首页点人体图，或搜索症状（膝盖、落枕、会阴、耳鸣……）。<br>② 部位页看“经过此处的经络”，点经络看循行与三焦定位点。<br>③ 点“用 63210 分析”，按 6→3→2→1→0 走一遍。</p>
+      </div>
+      <div class="card">
+        <h3>收录范围</h3>
+        <p class="course">十二正经 ＋ 任督二脉，361 个经穴索引；身体部位 113 个，含五官（眼睑、内外眦、鼻根鼻翼、口唇、舌、齿、耳、咽喉）与会阴、生殖器、肛门等细分区。</p>
+      </div>
+      <div class="card">
+        <h3>依据</h3>
+        <p class="course">《灵枢·经脉》循行；GB/T 12346《经穴名称与定位》；B 站「针灸行者李老师」63210 课程；《黄帝内针》理法。三焦定位点采用老师“经络位置系列”的口径。</p>
+      </div>
+      <div class="note"><b>免责声明：</b>本工具仅用于学习与辨证思路梳理，不构成诊断或治疗建议。针刺、艾灸、刮痧等操作请由执业医师进行；身体不适请及时就医。</div>
+      <div class="card">
+        <h3>分享与安装</h3>
+        <p class="course">把 <span class="kbd">index.html</span> 发给朋友，手机浏览器打开即可用；部署到任意静态网站后，可“添加到主屏幕”当作 App 使用。后续可用 Capacitor 打包上架。</p>
+      </div>
+      <div class="notice">愿小病顿除不成中病，中病不成大病。</div>
+    </div>`;
+  }
+
+  function viewQuiz() {
+    if (!quiz.region) pickQuiz();
+    const r = quiz.region;
+    const right = new Set((r.m || []).map(x => x.m));
+    const chips = MERIDIANS.filter(m => m.type === 'zheng' || m.id === 'CV' || m.id === 'GV').map(m => {
+      const on = quiz.sel.has(m.id);
+      const good = quiz.answered && right.has(m.id);
+      const bad = quiz.answered && on && !right.has(m.id);
+      const style = good ? 'background:#E7F3E4;border-color:#9BC79A' : bad ? 'background:#FBE3DF;border-color:#E0A49B' : on ? 'background:' + m.color + ';border-color:' + m.color + ';color:#fff' : '';
+      return `<button class="chip sm quizchip" data-m="${m.id}" style="${style}">${esc(m.short)}</button>`;
+    }).join('');
+    const okAll = quiz.answered && [...right].every(id => quiz.sel.has(id)) && quiz.sel.size === right.size;
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>自测</b></div>
+      <div class="rhero"><div style="flex:1"><h1>这个部位，有哪几条经？</h1>
+        <div class="aliases">已答 ${quiz.score.all} 题 · 对 ${quiz.score.ok} 题</div></div></div>
+      <div class="card" style="text-align:center;padding:22px 14px">
+        <div class="muted">部位</div>
+        <div style="font-size:30px;font-family:'Songti SC','Noto Serif SC',serif;letter-spacing:3px;margin:4px 0 6px">${esc(r.name)}</div>
+        ${sjBadge(r.sj)}
+      </div>
+      <div class="muted" style="margin:2px 2px 8px">选出经过它的经络（可多选）</div>
+      <div class="chips">${chips}</div>
+      ${quiz.answered ? `<div class="card" style="margin-top:14px;border-color:${okAll ? '#B7D8B4' : '#E5B9B0'};background:${okAll ? '#F1F8EF' : '#FDF3F0'}">
+        <h3 style="color:${okAll ? '#3E7B3A' : '#9C2B22'}">${okAll ? '全对' : '再想想'}</h3>
+        <div class="course">正确答案：${[...right].map(id => esc(md(id) ? md(id).short : id)).join('、') || '无'}</div>
+        <a class="chip sm" href="#/r/${r.id}" style="margin-top:8px;display:inline-block">看这个部位 →</a>
+      </div>` : ''}
+      <div style="display:flex;gap:10px;margin-top:16px">
+        ${quiz.answered
+          ? `<button class="chip" id="quizNext" style="flex:1;text-align:center;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:12px">下一题</button>`
+          : `<button class="chip" id="quizCheck" style="flex:1;text-align:center;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:12px">对答案</button>`}
+      </div>
+      <div class="notice">题库来自本 App 的部位—经络数据；答完可点进部位页复习。</div>
+    </div>`;
+  }
+
+  /* ---------- 路由 ---------- */
+  const app = $('#app');
+  let lastHash = '';
+
+  function parse() {
+    const h = (location.hash || '#/').replace(/^#/, '');
+    const parts = h.split('/').filter(Boolean);
+    return parts;
+  }
+
+  function render() {
+    const p = parse();
+    const route = p[0] || '';
+    let html = '';
+    if (!route) html = viewHome();
+    else if (route === 'r') html = viewRegion(decodeURIComponent(p[1] || ''));
+    else if (route === 'm') html = viewMeridian(decodeURIComponent(p[1] || ''));
+    else if (route === '63210') html = view63210(p[1] ? decodeURIComponent(p[1]) : '');
+    else if (route === 'search') html = viewSearch(decodeURIComponent(p[1] || ''));
+    else if (route === 'fav') html = viewFav();
+    else if (route === 'about') html = viewAbout();
+    else if (route === 'quiz') html = viewQuiz();
+    else html = viewMissing();
+
+    app.innerHTML = html;
+
+    if (lastHash !== location.hash) window.scrollTo(0, 0);
+    lastHash = location.hash;
+    bind();
+  }
+
+  function bind() {
+    // 地图切换
+    const seg = $('#mapSeg');
+    if (seg) {
+      seg.addEventListener('click', e => {
+        const b = e.target.closest('button[data-v]');
+        if (!b) return;
+        mapView = b.dataset.v;
+        store.set('mapView', mapView);
+        $('#mapStage').innerHTML = bodyMap(mapView);
+        seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === mapView));
+        bindZones();
+      });
+    }
+    bindZones();
+
+    // 收藏
+    const fb = $('#favBtn');
+    if (fb) fb.onclick = () => location.hash = '#/fav';
+    document.querySelectorAll('[data-fav]').forEach(b => {
+      b.onclick = () => { toggleFav(b.dataset.fav); render(); };
+    });
+
+    // 搜索
+    const q = $('#q');
+    if (q) {
+      q.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && q.value.trim()) location.hash = '#/search/' + encodeURIComponent(q.value.trim());
+      });
+      q.addEventListener('input', () => {
+        if (q.value.trim().length >= 1) {
+          // 实时提示交给搜索页太重，这里只在回车时跳转
+        }
+      });
+      // 首页搜索框：回车跳转
+    }
+
+    // 自测
+    const qz = document.querySelectorAll('.quizchip');
+    qz.forEach(b => {
+      b.onclick = () => {
+        if (quiz.answered) return;
+        const id = b.dataset.m;
+        if (quiz.sel.has(id)) quiz.sel.delete(id); else quiz.sel.add(id);
+        render();
+      };
+    });
+    const qc = $('#quizCheck');
+    if (qc) qc.onclick = checkQuiz;
+    const qn = $('#quizNext');
+    if (qn) qn.onclick = () => { pickQuiz(); render(); };
+
+    const q2 = $('#q2');
+    if (q2) {
+      q2.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && q2.value.trim()) location.hash = '#/search/' + encodeURIComponent(q2.value.trim());
+      });
+    }
+
+    // 63210 左右选择
+
+    const sideRow = $('#sideRow');
+    if (sideRow) {
+      sideRow.addEventListener('click', e => {
+        const b = e.target.closest('button[data-side]');
+        if (!b) return;
+        sideRow.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      });
+    }
+  }
+
+  function bindZones() {
+    document.querySelectorAll('.zone').forEach(z => {
+      const go = () => { if (z.dataset.r) location.hash = '#/r/' + z.dataset.r; };
+      z.addEventListener('click', go);
+      z.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+  }
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!location.hash) location.hash = '#/';
+    render();
+  });
+  if (document.readyState !== 'loading') {
+    if (!location.hash) location.hash = '#/';
+    render();
+  }
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
