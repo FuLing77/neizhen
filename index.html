@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F0E6">
+<meta name="robots" content="noindex,nofollow">
 <meta name="description" content="内针寻经：按身体部位查经络，支持五官、会阴生殖等细分区，内置黄帝内针 63210 辨证思路。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3649,7 +3650,7 @@ window.DISEASES = [
    "鼻塞"
   ],
   "cat": "皮肤",
-  "symptom": "瘙痒是皮肤科非常常见的症状，痒起来难以忍受；此法亦用于鼻塞。据4个多月临床观察及同行患者反馈，有效率90%以上。",
+  "symptom": "瘙痒是皮肤科非常常见的症状，痒起来难以忍受；此法亦用于鼻塞。原文记录了 4 个多月的临床观察。",
   "meridians": [],
   "meridianIds": [],
   "sj": "—",
@@ -4853,7 +4854,7 @@ window.DISEASES = [
 
       ${groups}
 
-      <div class="notice">本工具用于学习与辨证思路梳理，不构成诊疗建议。<br>针刺请由执业医师操作。<br><a href="#/about" style="color:var(--accent);text-decoration:underline">关于 · 使用说明</a> · <a href="#/feedback" style="color:var(--accent);text-decoration:underline">反馈</a></div>
+      <div class="notice">本工具用于学习与辨证思路梳理，不构成诊疗建议。<br>针刺请由执业医师操作。<br><a href="#/about" style="color:var(--accent);text-decoration:underline">关于 · 使用说明</a> · <a href="#/feedback" style="color:var(--accent);text-decoration:underline">反馈</a> · <a href="#/legal" style="color:var(--accent);text-decoration:underline">版权与免责</a></div>
     </div>`;
   }
 
@@ -5185,6 +5186,7 @@ window.DISEASES = [
         <h1>63210</h1>
         <div class="aliases">六经 → 三焦 → 阴阳 → 阿是 → 导引</div>
       </div></div>
+      <div class="note" style="margin:6px 0 12px"><b>请先读：</b>本页是按 63210 做的学习推演，不是给你个人的诊疗方案；请勿自行针刺。</div>
       ${r ? `<div class="card" style="display:flex;align-items:center;gap:10px">
         <div style="flex:1"><div class="muted">当前部位</div><div style="font-size:17px;font-weight:700">${esc(r.name)} ${sjBadge(r.sj)}</div></div>
         <a class="chip sm" href="#/r/${r.id}">看经络</a>
@@ -5321,6 +5323,7 @@ window.DISEASES = [
         <h1>${esc(d.name)} ${sjBadge(d.sj)}</h1>
         <div class="aliases">${esc(d.cat || '')}${(d.alias && d.alias.length) ? ' · 又称：' + d.alias.map(esc).join(' · ') : ''}</div>
       </div></div>
+      <div class="note" style="margin:6px 0 12px"><b>请先读：</b>以下为医案文献整理，不是针对你个人的处方；针刺有风险，请由执业医师操作，勿自行下针。</div>
       ${d.symptom ? `<div class="card"><h3>症状/辨证</h3><p class="course">${esc(d.symptom)}</p></div>` : ''}
       ${names.length ? `<div class="sec"><h2>六经</h2><span>${names.length} 条</span></div>
       <div class="chips" style="margin-bottom:12px">${mchips}</div>` : ''}
@@ -5383,6 +5386,49 @@ window.DISEASES = [
     </div>`;
   }
 
+  function viewLegal() {
+    return `<div class="view">
+      <div class="crumb"><a href="#/">首页</a><span>›</span><b>版权与免责</b></div>
+      <div class="rhero"><div style="flex:1"><h1>版权与免责声明</h1>
+        <div class="aliases">最后更新：2026-12</div></div></div>
+
+      <div class="card"><h3>一、内容来源</h3>
+        <p class="course">本站为个人学习整理，主要参考：<br>
+        《黄帝内针 践行录（全彩配图版）》<br>
+        《黄帝内针 用针指南》<br>
+        《黄帝内针 针方针法讲记》<br>
+        《黄帝内针讲义》<br>
+        《黄帝内针：和平的使者》<br>
+        《切脉针灸黄帝内经针法》（仅参考理法，未收录病案）<br>
+        以及 B 站「针灸行者李老师」的公开课程。<br>
+        上述作品的著作权归各原作者、讲述者及出版单位所有。</p>
+      </div>
+
+      <div class="card"><h3>二、引用说明</h3>
+        <p class="course">病种条目是结构化摘要，不是原文照搬；每条引文不超过 50 字，并注明书名、页码，目的是说明、评论与学习，不替代原书。若权利人认为某处使用不当，请发邮件到 ${AUTHOR_EMAIL}，核实后会删除或改写相关内容。</p>
+      </div>
+
+      <div class="card"><h3>三、非医疗建议</h3>
+        <p class="course">本站不提供诊断、处方或治疗方案。所有内容仅为文献整理与学习参考，<b>不构成对任何个人的医疗建议</b>。针刺、艾灸、刮痧等操作有风险，请由执业医师进行；身体不适请及时就医。<b>请勿依据本站自行针刺或为他人针刺。</b></p>
+      </div>
+
+      <div class="card"><h3>四、使用限制</h3>
+        <p class="course">本站免费、非商业。禁止售卖、收费转载、冒充官方或原作者；转载请注明来源并保留本页链接。本站与原作者、出版社、课程老师无隶属或授权关系。</p>
+      </div>
+
+      <div class="card"><h3>五、名称与商标</h3>
+        <p class="course">「黄帝内针」等课程名、书名、人名归各自权利人所有；本站仅作说明性使用。App 名为「内针寻经」，不代表任何官方版本。</p>
+      </div>
+
+      <div class="card"><h3>六、隐私</h3>
+        <p class="course">本站不收集个人信息、不埋点、不要求登录。只有你主动发邮件反馈时，作者才会收到你的邮件地址与内容。</p>
+      </div>
+
+      <a class="btn-primary" href="#/feedback">${I.mail} 有异议或建议，联系作者</a>
+      <div class="notice">本页不构成法律意见；如要商业使用或上架应用商店，请另行咨询专业律师。</div>
+    </div>`;
+  }
+
   function viewFeedback() {
     return `<div class="view">
       <div class="crumb"><a href="#/">首页</a><span>›</span><b>联系作者</b></div>
@@ -5400,7 +5446,7 @@ window.DISEASES = [
       <div class="card"><h3>邮件里最好写上</h3>
         <p class="course">① 反馈类型：数据纠错 / 功能建议 / 使用问题<br>② 相关页面、病名或穴位<br>③ 具体描述；能截图更好<br>④ 手机型号 / 浏览器（可选）</p>
       </div>
-      <div class="notice">只有你主动发邮件时作者才会收到信息；App 本身不收集任何数据。</div>
+      <div class="notice">只有你主动发邮件时作者才会收到信息；App 本身不收集任何数据。<br><a href="#/legal" style="color:var(--accent);text-decoration:underline">版权与免责声明</a></div>
     </div>`;
   }
 
@@ -5526,6 +5572,7 @@ window.DISEASES = [
     else if (route === 'tongqi') html = viewTongqi();
     else if (route === 'points') html = viewPoints();
     else if (route === 'feedback') html = viewFeedback();
+    else if (route === 'legal') html = viewLegal();
     else if (route === 'about') html = viewAbout();
     else if (route === 'quiz') html = viewQuiz();
     else html = viewMissing();
