@@ -1708,33 +1708,60 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
     let cur = r;
     while (cur.parent && cur.parent !== 'body') cur = RMAP[cur.parent];
     const b = cur.id;
+    const T = (up, upIds, dn, dnIds, why) => ({ up, upIds, dn, dnIds, why });
+
     if (r.id === 'throat' || r.id === 'pharynx' || r.id === 'larynx')
-      return { up: '对侧腕', dn: '对侧踝', why: '脖颈属上焦之中，对腕踝' };
-    if (b === 'head') return { up: '对侧手（拳、手尖）', dn: '对侧足', why: '头对手、头对足' };
-    if (b === 'neck') return { up: '对侧腕', dn: '对侧踝', why: '脖子对腕踝' };
-    if (b === 'chest') return { up: '对侧前臂（内关区）', dn: '对侧小腿', why: '胸属上焦之下，对前臂' };
-    if (b === 'back') return { up: '对侧肘（小海）', dn: '对侧腘（委中）', why: '腰背委中求，中焦取肘膝' };
+      return T('对侧腕', ['wrist'], '对侧踝', ['ankle'], '脖颈属上焦之中，对腕踝');
+    if (b === 'head') return T('对侧手（拳、手尖）', ['hand', 'fingers'], '对侧足', ['foot', 'toes'], '头对手、头对足');
+    if (b === 'neck') return T('对侧腕', ['wrist'], '对侧踝', ['ankle'], '脖子对腕踝');
+    if (b === 'chest') return T('对侧前臂（内关区）', ['forearm'], '对侧小腿', ['calf'], '胸属上焦之下，对前臂');
+    if (b === 'back') return T('对侧肘（小海）', ['elbow', 'forearm'], '对侧腘（委中）', ['knee', 'calf'], '腰背委中求，中焦取肘膝');
     if (b === 'hypochondrium' || b === 'epigastrium' || b === 'umbilicus')
-      return { up: '对侧肘上下 1/2', dn: '对侧膝上下 1/2', why: '中焦对肘膝' };
+      return T('对侧肘上下 1/2', ['elbow', 'forearm'], '对侧膝上下 1/2', ['knee', 'calf'], '中焦对肘膝');
     if (b === 'lower_abdomen' || b === 'groin' || b === 'perineum' || b === 'genitalia' || b === 'sacrum' || b === 'buttock')
-      return { up: '对侧上臂（肩）', dn: '对侧大腿（胯）', why: '下焦对肩胯；取穴不便时可倒换上焦（腕）' };
+      return T('对侧上臂（肩）', ['shoulder', 'upper_arm'], '对侧大腿（胯）', ['hip', 'thigh'], '下焦对肩胯；不便时倒换上焦（腕）');
     if (b === 'upper_limb') {
-      if (r.id === 'shoulder' || r.id === 'axilla') return { up: '对侧胯（髋）', dn: '对侧胯（髋）', why: '肩胯同气' };
-      if (r.id === 'upper_arm') return { up: '对侧大腿', dn: '对侧大腿', why: '上臂对大腿' };
-      if (r.id === 'elbow') return { up: '对侧膝', dn: '对侧膝', why: '肘膝同气' };
-      if (r.id === 'forearm') return { up: '对侧小腿', dn: '对侧小腿', why: '前臂对小腿' };
-      if (r.id === 'wrist') return { up: '对侧踝', dn: '对侧踝', why: '腕踝同气' };
-      return { up: '对侧手 / 足', dn: '对侧足', why: '手对足' };
+      if (r.id === 'shoulder' || r.id === 'axilla') return T('对侧胯（髋）', [], '对侧胯（髋）', ['hip', 'thigh'], '肩胯同气');
+      if (r.id === 'upper_arm') return T('对侧大腿', [], '对侧大腿', ['thigh'], '上臂对大腿');
+      if (r.id === 'elbow') return T('对侧膝', [], '对侧膝', ['knee'], '肘膝同气');
+      if (r.id === 'forearm') return T('对侧小腿', [], '对侧小腿', ['calf'], '前臂对小腿');
+      if (r.id === 'wrist') return T('对侧踝', [], '对侧踝', ['ankle', 'foot'], '腕踝同气');
+      return T('对侧足', [], '对侧足', ['foot', 'toes'], '手对足');
     }
     if (b === 'lower_limb') {
-      if (r.id === 'hip') return { up: '对侧肩', dn: '对侧肩', why: '髋肩同气' };
-      if (r.id === 'thigh') return { up: '对侧上臂', dn: '对侧上臂', why: '大腿对上臂' };
-      if (r.id === 'knee') return { up: '对侧肘', dn: '对侧肘', why: '膝肘同气' };
-      if (r.id === 'calf') return { up: '对侧前臂', dn: '对侧前臂', why: '小腿对前臂' };
-      if (r.id === 'ankle') return { up: '对侧腕', dn: '对侧腕', why: '踝腕同气' };
-      return { up: '对侧手（掌）', dn: '对侧手（掌）', why: '足对手' };
+      if (r.id === 'hip') return T('对侧肩', ['shoulder', 'upper_arm'], '对侧肩', [], '髋肩同气');
+      if (r.id === 'thigh') return T('对侧上臂', ['upper_arm'], '对侧上臂', [], '大腿对上臂');
+      if (r.id === 'knee') return T('对侧肘', ['elbow'], '对侧肘', [], '膝肘同气');
+      if (r.id === 'calf') return T('对侧前臂', ['forearm'], '对侧前臂', [], '小腿对前臂');
+      if (r.id === 'ankle') return T('对侧腕', ['wrist', 'hand'], '对侧腕', [], '踝腕同气');
+      return T('对侧手（掌）', ['hand', 'fingers'], '对侧手（掌）', [], '足对手');
     }
     return null;
+  }
+
+  /* 同名经互代：手少阳 ↔ 足少阳 */
+  function meridianCounterpart(mid, wantHand) {
+    const m = md(mid);
+    if (!m || m.type !== 'zheng') return null;
+    const t = MERIDIANS.find(x => x.type === 'zheng' && x.yy === m.yy && x.hf === (wantHand ? '手' : '足'));
+    return t ? t.id : null;
+  }
+
+  /* 某经在指定部位集合里的穴位 */
+  function pointsInRegions(mid, ids) {
+    const out = new Set();
+    ids.forEach(id => {
+      const reg = RMAP[id];
+      if (!reg) return;
+      (reg.m || []).forEach(x => {
+        if (x.m === mid) (x.pts || []).forEach(p => out.add(p));
+      });
+    });
+    return [...out];
+  }
+
+  function segNames(ids) {
+    return ids.map(id => RMAP[id] ? RMAP[id].name : id).join('、');
   }
 
   function view63210(rid) {
@@ -1744,15 +1771,15 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
     const ancMap = window.ANCHORS || {};
     const hints = (r && ms.length) ? ms.map(x => {
       const a = (ancMap[x.m] || []).find(y => y.k === r.sj);
-      return a ? `<span class="opt optsm">${esc(md(x.m) ? md(x.m).short : x.m)} · ${esc(a.p)}</span>` : '';
+      return a ? `<span class="opt optsm">${esc(md(x.m) ? md(x.m).name : x.m)} · ${esc(a.p)}</span>` : '';
     }).filter(Boolean).join('') : '';
 
     const steps = [];
     steps.push(`<div class="stepline"><div class="stepnum">6</div><div class="stepcard">
       <h4>六经：这个部位有哪几条经？</h4>
-      <p>${r ? `「${esc(r.name)}」经过：` + (ms.length ? ms.map(x => `<span class="hl">${esc(md(x.m) ? md(x.m).short : x.m)}</span>`).join('、') : '暂无记录') : '先选一个部位，系统会列出经过它的经络；一条一条试，一针一导引。'}</p>
+      <p>${r ? `「${esc(r.name)}」经过：` + (ms.length ? ms.map(x => `<span class="hl">${esc(md(x.m) ? md(x.m).name : x.m)}</span>`).join('、') : '暂无记录') : '先选一个部位，系统会列出经过它的经络；一条一条试，一针一导引。'}</p>
       <p class="muted" style="margin-top:4px">只辨六经，不入脏腑；同名经可互代（手阳明可代足阳明）。</p>
-      ${r && ms.length ? `<div class="optrow">${ms.map(x => `<a class="opt optsm" href="#/m/${x.m}">${esc(md(x.m) ? md(x.m).short : x.m)}</a>`).join('')}</div>` : ''}
+      ${r && ms.length ? `<div class="optrow">${ms.map(x => `<a class="opt optsm" href="#/m/${x.m}">${esc(md(x.m) ? md(x.m).name : x.m)}</a>`).join('')}</div>` : ''}
     </div></div>`);
 
     steps.push(`<div class="stepline"><div class="stepnum">3</div><div class="stepcard">
@@ -1773,9 +1800,38 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
       </div>
     </div></div>`);
 
+    let ams = [];
+    if (r) {
+      const t = treatFor(r);
+      const seen = new Set();
+      ms.forEach(x => {
+        const m = md(x.m);
+        if (!m || m.type !== 'zheng' || !t) return;
+        if (t.upIds && t.upIds.length) {
+          const hid = m.hf === '手' ? m.id : meridianCounterpart(m.id, true);
+          if (hid && !seen.has('up' + hid)) {
+            const pts = pointsInRegions(hid, t.upIds);
+            if (pts.length) { seen.add('up' + hid); ams.push({ label: `对侧上肢 · ${md(hid).name}（${segNames(t.upIds)}）`, pts }); }
+          }
+        }
+        if (t.dnIds && t.dnIds.length) {
+          const fid = m.hf === '足' ? m.id : meridianCounterpart(m.id, false);
+          if (fid && !seen.has('dn' + fid)) {
+            const pts = pointsInRegions(fid, t.dnIds);
+            if (pts.length) { seen.add('dn' + fid); ams.push({ label: `对侧下肢 · ${md(fid).name}（${segNames(t.dnIds)}）`, pts }); }
+          }
+        }
+      });
+    }
+    const amsHtml = ams.map(a => `<div style="margin-top:9px">
+      <div class="muted">${esc(a.label)}</div>
+      <div class="pts">${a.pts.map(p => `<span class="pt">${esc(p)}</span>`).join('')}</div>
+    </div>`).join('');
+
     steps.push(`<div class="stepline"><div class="stepnum">1</div><div class="stepcard">
-      <h4>阿是：在同气区该经上找敏感点</h4>
-      <p>在选定的经络循行线上，用不轻不重的力点按，找那个“酸、麻、胀、痛”的点——不必死守穴位，也不做补泻。${r ? `本区可参考穴位：` + (ms.flatMap(x => x.pts || []).slice(0, 12).map(p => `<span class="hl">${esc(p)}</span>`).join('、') || '—') : ''}</p>
+      <h4>阿是：在健侧同气区找，不在患处找</h4>
+      <p>${r ? `「${esc(r.name)}」属 <span class="hl">${esc(r.sj)}</span>，${treat ? `同气区在对侧（${esc(treat.why)}）——` + esc(treat.up) + (treat.dn !== treat.up ? ' 或 ' + esc(treat.dn) : '') + '。' : ''}` : '在同气区（对侧）的该经循行线上找。'}在该段的经络线上用不轻不重的力点按，找最酸麻胀痛的点；<b>不是</b>在患处附近按，也不必死守穴位、不做补泻。若第 6 步已选定某一条经，就只看那一条。</p>
+      ${amsHtml ? `<div class="muted" style="margin-top:10px">施术段可参考穴位（对侧同气区，不是患处）：</div>${amsHtml}` : ''}
     </div></div>`);
 
     steps.push(`<div class="stepline"><div class="stepnum q">0</div><div class="stepcard">
