@@ -1719,7 +1719,7 @@ R('urethra', '尿道', 'genitalia', '下焦', ['小便'], [
     if (b === 'hypochondrium' || b === 'epigastrium' || b === 'umbilicus')
       return T('对侧肘上下 1/2', ['elbow', 'forearm'], '对侧膝上下 1/2', ['knee', 'calf'], '中焦对肘膝');
     if (b === 'lower_abdomen' || b === 'groin' || b === 'perineum' || b === 'genitalia' || b === 'sacrum' || b === 'buttock')
-      return T('对侧上臂（肩）', ['shoulder', 'upper_arm'], '对侧大腿（胯）', ['hip', 'thigh'], '下焦对肩胯；不便时倒换上焦（腕）');
+      return T('对侧腕、前臂', ['wrist', 'forearm'], '对侧踝、小腿', ['ankle', 'calf'], '下焦本对肩胯，临床多倒换上焦');
     if (b === 'upper_limb') {
       if (r.id === 'shoulder' || r.id === 'axilla') return T('对侧胯（髋）', [], '对侧胯（髋）', ['hip', 'thigh'], '肩胯同气');
       if (r.id === 'upper_arm') return T('对侧大腿', [], '对侧大腿', ['thigh'], '上臂对大腿');
