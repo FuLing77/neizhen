@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- 3D anatomy and acupoint data: Acu361 (CC BY-SA 4.0), Z-Anatomy (CC BY-SA 4.0), BodyParts3D (CC BY-SA 2.1 Japan). See #/legal for attribution and changes. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E6">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="内针寻经：写实 3D 人体经络（Acu361 专家共识定位）与点穴识经，黄帝内针 63210 辨证、97 个病种，独立董氏奇穴分区。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="内针寻经">
+<title>内针寻经 · 3D 经络 · 董氏奇穴</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<noscript>需要启用 JavaScript 才能使用。</noscript>
+<script>/*__DATA__*/</script>
+<script>/*__APP__*/</script>
+<script>/*__VIEWER__*/</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(r){ r.update(); }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

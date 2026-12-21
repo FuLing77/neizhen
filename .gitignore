@@ -1,0 +1,36 @@
+# 依赖 / 缓存 / 本地环境（不要提交）
+hdnz/3d/node_modules/
+hdnz/3d/pw-browsers/
+hdnz/pdfenv/
+hdnz/hf-cache/
+hdnz/uv-cache/
+hdnz/domtest/
+hdnz/edge-prof*/
+hdnz/edge-profile/
+hdnz/__pycache__/
+**/__pycache__/
+*.pyc
+
+# 构建/测试产物（由 build.py / sync_pwa.py / 回归脚本重新生成）
+hdnz/dist/
+hdnz/pwa/
+hdnz/内针寻经.html
+hdnz/shots/
+hdnz/shots3d/
+hdnz/shots*/
+hdnz/subtitles.json
+hdnz/all_subs*.txt
+hdnz/*.zip
+*.log
+
+# 临时目录：只保留 make_* 脚本需要的两个推导文件
+hdnz/tmp/*
+!hdnz/tmp/meridians.json
+!hdnz/tmp/dongshi.json
+hdnz/tmp/__pycache__/
+
+# 密钥 / 本地配置（绝对不要提交 token）
+.env
+.env.*
+*.pem
+*.key

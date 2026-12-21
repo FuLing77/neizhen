@@ -1,0 +1,3 @@
+﻿const http=require('http'), fs=require('fs'), path=require('path');
+function serve(root){ return new Promise(res=>{ const srv=http.createServer((req,ok)=>{ let p=decodeURIComponent(req.url.split('?')[0]); if(p==='/')p='/index.html'; const f=path.join(root,p); if(!fs.existsSync(f)){ok.statusCode=404;return ok.end('nf');} const ext=path.extname(f); ok.setHeader('Content-Type',ext==='.html'?'text/html; charset=utf-8':ext==='.js'?'application/javascript':ext==='.json'?'application/json':'application/octet-stream'); fs.createReadStream(f).pipe(ok); }); srv.listen(0,'127.0.0.1',()=>res({srv,port:srv.address().port})); }); }
+module.exports={serve};

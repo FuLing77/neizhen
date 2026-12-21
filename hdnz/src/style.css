@@ -1,0 +1,353 @@
+/* ============================================================
+   内针寻经 · 样式
+   纸本 / 朱砂 / 经络色
+   ============================================================ */
+:root{
+  --paper:#F5F0E6; --paper2:#FFFCF5; --ink:#2B2723; --ink2:#4A443C;
+  --muted:#857B6E; --line:#E4D9C6; --line2:#D6C8B2;
+  --accent:#9C2B22; --accent-soft:#F3E2DC; --gold:#B8893B;
+  --shadow:0 2px 10px rgba(80,60,30,.07), 0 10px 30px rgba(80,60,30,.05);
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(900px 500px at 10% -5%, rgba(184,137,59,.07), transparent 60%),
+    radial-gradient(700px 500px at 110% 10%, rgba(156,43,34,.05), transparent 60%);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- 顶部 ---------- */
+.topbar{display:flex;align-items:center;gap:12px;padding:18px 2px 12px}
+.logo{
+  width:44px;height:44px;border-radius:12px;flex:none;
+  background:linear-gradient(145deg,#A93226,#7E1F18);
+  color:#F8E9D2;display:grid;place-items:center;
+  font-family:"Songti SC","Noto Serif SC",serif;font-weight:700;
+  font-size:15px;letter-spacing:1px;line-height:1.05;text-align:center;
+  box-shadow:0 4px 12px rgba(126,31,24,.25);
+}
+.logo span{display:block}
+.brand h1{font-size:19px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+.topbtn{margin-left:auto;display:flex;gap:8px}
+.iconbtn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper2);border:1px solid var(--line);color:var(--ink2);
+}
+.iconbtn:active{transform:scale(.95)}
+
+/* ---------- 搜索 ---------- */
+.searchwrap{position:sticky;top:0;z-index:20;padding:8px 0 10px;background:linear-gradient(var(--paper) 70%,rgba(245,240,230,.85))}
+.search{
+  display:flex;align-items:center;gap:9px;background:var(--paper2);
+  border:1px solid var(--line);border-radius:14px;padding:11px 14px;
+  box-shadow:var(--shadow);
+}
+.search svg{flex:none;opacity:.55}
+.search input{
+  border:0;outline:0;background:none;flex:1;font:inherit;color:var(--ink);
+  min-width:0;
+}
+.search input::placeholder{color:#A79C8C}
+
+/* ---------- 标签页 ---------- */
+.tabs{display:flex;gap:6px;background:#EDE5D6;border-radius:12px;padding:4px;margin:2px 0 14px}
+.tabs button{
+  flex:1;padding:8px 4px;border-radius:9px;font-size:13.5px;color:var(--muted);
+  font-weight:600;transition:.18s;
+}
+.tabs button.on{background:var(--paper2);color:var(--accent);box-shadow:0 1px 4px rgba(80,60,30,.1)}
+
+/* ---------- 人体图 ---------- */
+.mapcard{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:10px 10px 6px;margin-bottom:14px;overflow:hidden;
+}
+.maphead{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px}
+.maphead b{font-size:13.5px;font-weight:600;letter-spacing:.5px}
+.seg{display:flex;background:#EDE5D6;border-radius:9px;padding:3px;gap:2px}
+.seg button{padding:5px 12px;border-radius:7px;font-size:12px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--paper2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mapstage{position:relative;display:grid;place-items:center;min-height:330px}
+.mapstage svg{width:100%;max-width:280px;max-height:60vh;height:auto;display:block;overflow:visible}
+.zone{fill:transparent;stroke:transparent;stroke-width:1.5;cursor:pointer;transition:fill .15s;pointer-events:all}
+.zone:hover,.zone:focus{fill:rgba(156,43,34,.10);outline:none}
+.zone.hot{fill:rgba(156,43,34,.16)}
+.zone-label{font-size:8px;fill:#6B6154;pointer-events:none;font-weight:600}
+.figfill{fill:#EFE5D3}
+.figline{stroke:#DCCDB5;stroke-width:1;fill:none}
+
+/* ---------- 分区列表 ---------- */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.sec h2{font-size:15px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.sec span{font-size:11.5px;color:var(--muted)}
+.group{margin-bottom:12px}
+.gtitle{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 2px 7px;letter-spacing:1px}
+.gtitle::after{content:"";flex:1;height:1px;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  padding:7px 13px;border-radius:999px;background:var(--paper2);border:1px solid var(--line);
+  font-size:13.5px;color:var(--ink2);box-shadow:0 1px 2px rgba(80,60,30,.04);
+}
+.chip:active{transform:scale(.97);background:#FBF4E7}
+.chip.sm{font-size:12.5px;padding:5px 10px}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px 15px;margin-bottom:12px;
+}
+.card h3{margin:0 0 6px;font-size:15px}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* ---------- 部位页 ---------- */
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:14px 2px 4px;flex-wrap:wrap}
+.crumb b{color:var(--ink2);font-weight:600}
+.rhero{display:flex;align-items:flex-start;gap:12px;padding:6px 2px 12px}
+.rhero h1{font-size:25px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:2px;line-height:1.2}
+.rhero .aliases{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid;
+}
+.badge.up{color:#8A5A12;background:#FBF0DA;border-color:#EBD3A4}
+.badge.mid{color:#8C5A1E;background:#FAEBDC;border-color:#EDD0B0}
+.badge.down{color:#6B4436;background:#F4E4DA;border-color:#E3C6B5}
+.star{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--paper2);font-size:18px;color:#C9B79A}
+.star.on{color:var(--gold);border-color:#E8D3A8;background:#FFF8E9}
+
+.mcard{
+  background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:0;margin-bottom:12px;overflow:hidden;
+  display:flex;
+}
+.mbar{width:5px;flex:none}
+.mbody{padding:13px 14px 14px;flex:1;min-width:0}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mname{font-size:15.5px;font-weight:700;letter-spacing:.5px}
+.mtag{font-size:10.5px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
+.mseg{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.7}
+.pts{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.pt{font-size:11.5px;color:#5C5348;background:#F4ECDD;border:1px solid #E7DAC3;border-radius:6px;padding:2px 7px;letter-spacing:.3px}
+.pt:hover{background:#EEDFC6}
+
+.note{
+  border-left:3px solid var(--gold);background:#FBF5E6;border-radius:0 10px 10px 0;
+  padding:10px 13px;font-size:13px;color:#5E523F;margin:2px 0 14px;
+}
+.note b{color:#7A5C1E}
+
+.subgrid{display:flex;flex-wrap:wrap;gap:8px}
+.subchip{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;
+  background:var(--paper2);border:1px solid var(--line);font-size:13px;
+}
+.subchip i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
+
+/* ---------- 经络页 ---------- */
+.mhero{display:flex;align-items:center;gap:14px;padding:10px 2px 14px}
+.mdot{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:.5px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.mhero h1{font-size:22px;margin:0;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1px}
+.course{font-size:13.5px;color:var(--ink2);line-height:1.85}
+.pointlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.regionlist{display:flex;flex-direction:column;gap:1px}
+.regionrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.regionrow:last-child{border-bottom:0}
+.regionrow .nm{font-size:14px}
+.regionrow .sg{font-size:11.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 63210 ---------- */
+.stepline{display:flex;gap:10px;margin-bottom:10px}
+.stepnum{
+  width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:var(--accent);color:#FBEEDC;font-weight:800;font-size:15px;
+  box-shadow:0 3px 8px rgba(156,43,34,.22);
+}
+.stepnum.q{background:#8A7B63}
+.stepcard{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;flex:1}
+.stepcard h4{margin:0 0 4px;font-size:14.5px}
+.stepcard p{margin:0;font-size:13px;color:var(--ink2)}
+.stepcard .hl{color:var(--accent);font-weight:700}
+.optrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opt{
+  padding:7px 13px;border-radius:9px;border:1px solid var(--line2);background:#FBF6EC;
+  font-size:13px;font-weight:600;
+}
+.opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.optsm{padding:5px 10px;font-size:12px}
+
+/* ---------- 提示 / 空态 ---------- */
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:13.5px}
+.notice{font-size:11.5px;color:#8C8172;line-height:1.7;padding:16px 4px 0;text-align:center}
+.kbd{font-family:ui-monospace,monospace;background:#EDE3D2;border-radius:4px;padding:1px 4px;font-size:11px}
+
+/* ---------- 动画 ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view{animation:rise .22s ease both}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+
+/* 宽屏 */
+@media(min-width:620px){
+  .app{padding:0 24px 64px}
+  .rhero h1{font-size:29px}
+}
+
+/* 主按钮 / 反馈 */
+.btn-primary{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px 16px;border-radius:14px;background:var(--accent);color:#FBEEDC;
+  font-weight:700;font-size:15px;letter-spacing:.5px;
+  box-shadow:0 4px 14px rgba(156,43,34,.22);
+}
+.btn-primary:active{transform:scale(.99)}
+.btn-primary svg{flex:none}
+
+
+/* ============================================================
+   3D 人体经络 / 董氏奇穴
+   ============================================================ */
+.m3d-card{padding:10px 10px 8px;overflow:visible}
+.m3d-homehead{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;font-size:12.5px;color:var(--muted)}
+.m3d-homehead a{color:var(--accent);font-weight:700}
+.m3d-backlink{text-align:center;padding:8px 0 2px;font-size:11.5px}
+.m3d-backlink a{color:var(--muted);text-decoration:underline}
+.m3d-root{font-size:13px}
+.m3d-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.m3d-tabs{display:flex;background:#EDE5D6;border-radius:10px;padding:3px;gap:2px}
+.m3d-tab{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:700;color:#756a5a;letter-spacing:.3px}
+.m3d-tab.on{background:var(--paper2);color:var(--accent);box-shadow:0 1px 4px rgba(80,60,30,.12)}
+.m3d-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.m3d-stage{position:relative;height:clamp(380px,56vh,500px);border-radius:16px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 32%,#fcf9f3 0%,#f2ece1 48%,#e5dbca 100%);
+  box-shadow:inset 0 0 50px rgba(120,95,60,.12),0 8px 24px rgba(20,20,15,.14)}
+.m3d-fullcard .m3d-stage{height:min(68vh,640px)}
+.m3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+.m3d-canvas:active{cursor:grabbing}
+.m3d-viewbtns{position:absolute;top:10px;right:10px;display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,252,246,.82);border:1px solid rgba(115,95,60,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(80,60,30,.08)}
+.m3d-viewbtns button{font-size:11px;color:#6b5f4e;padding:5px 8px;border-radius:7px;font-weight:600}
+.m3d-viewbtns button.on{background:#253238;color:#f5e8d0}
+.m3d-legend{position:absolute;left:12px;bottom:10px;font-size:10.5px;font-weight:700;color:#4f4434;background:rgba(255,252,246,.72);padding:3px 8px;border-radius:7px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;backdrop-filter:blur(4px)}
+.m3d-corner{position:absolute;right:12px;bottom:12px;font-size:9.5px;color:rgba(70,60,45,.52);pointer-events:none}
+.m3d-filters{display:flex;gap:6px;overflow-x:auto;padding:9px 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.m3d-filters::-webkit-scrollbar{display:none}
+.m3d-fbtn{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font-size:11.5px;font-weight:600;white-space:nowrap}
+.m3d-fbtn i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.m3d-fbtn.on{background:#253238;color:#f5e8d0;border-color:#253238}
+.m3d-info{margin-top:8px;min-height:76px}
+.m3d-hintbox{padding:11px 13px;border:1px dashed var(--line2);border-radius:12px;background:rgba(255,252,245,.7);color:var(--ink2);line-height:1.65}
+.m3d-hintbox .muted{display:inline;margin-left:4px}
+.m3d-sel{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper2);box-shadow:var(--shadow)}
+.m3d-sel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.m3d-sel-kicker{font-size:10.5px;color:var(--muted);letter-spacing:.4px}
+.m3d-sel-name{font-family:"Songti SC","Noto Serif SC",serif;font-size:23px;font-weight:700;letter-spacing:1px;line-height:1.2;margin-top:1px}
+.m3d-sel-dot{width:13px;height:13px;border-radius:50%;flex:none;margin-top:6px}
+.m3d-sel-line{margin-top:7px;font-size:12.5px;line-height:1.6}
+.m3d-sel-line b{font-weight:600;color:var(--muted);margin-right:4px;font-size:11px;letter-spacing:.4px}
+.m3d-sel-sub{margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.65}
+.m3d-sel-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.m3d-sel-actions a{font-size:12px;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.m3d-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.m3d-tags span{font-size:10.5px;color:#5c513f;background:#F4ECDD;border:1px solid #E7DAC3;border-radius:6px;padding:1px 6px}
+.m3d-note{margin-top:7px;font-size:10.5px;color:#8b8173;text-align:center;line-height:1.55}
+.m3d-note a{color:#8b6a45;text-decoration:underline}
+.m3d-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(247,242,233,.86);color:#5d5140;font-size:12px;z-index:6;transition:opacity .35s ease;backdrop-filter:blur(2px)}
+.m3d-loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+.m3d-loading.fail{pointer-events:auto;text-align:center;padding:16px;line-height:1.8}
+.m3d-loading.fail a{color:var(--accent);text-decoration:underline}
+.m3d-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(120,100,70,.25);border-top-color:#7a6648;animation:m3dspin .8s linear infinite}
+@keyframes m3dspin{to{transform:rotate(360deg)}}
+.m3d-fallback{padding:30px 16px;text-align:center;color:var(--ink2);line-height:1.8;background:var(--paper2);border:1px dashed var(--line2);border-radius:14px}
+@media (max-width:380px){
+  .m3d-stage{height:clamp(350px,52vh,450px)}
+  .m3d-tab{padding:6px 10px;font-size:11.5px}
+  .m3d-corner{display:none}
+}
+
+
+/* 病症 v2：通用施术区 + 原案折叠 */
+.rx-card{border-left:4px solid #2f7a68;background:linear-gradient(90deg,#F5FBF7,var(--paper2) 60%)}
+.rx-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side-rule{font-size:11px;font-weight:700;color:#1f5d52;background:#e2f0eb;border:1px solid #c3dfd5;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.rx-text{font-size:14.5px;line-height:1.85;margin-top:7px;font-weight:600;color:var(--ink)}
+.case-fold{margin:14px 0;background:rgba(255,252,245,.55);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.case-fold summary{padding:11px 13px;cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;list-style:none}
+.case-fold summary::-webkit-details-marker{display:none}
+.case-fold summary::after{content:" ＋";color:var(--gold);font-weight:700}
+.case-fold[open] summary::after{content:" －"}
+.case-fold[open] summary{border-bottom:1px solid var(--line);color:var(--ink2)}
+.case-body{padding:12px 13px;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.case-meta{font-size:11.5px;color:var(--accent);font-weight:700;margin-bottom:7px}
+.case-row{display:flex;gap:8px;margin:6px 0}
+.case-row b{flex:none;min-width:5.4em;color:var(--muted);font-size:11px;font-weight:600}
+.case-mini{font-size:9.5px;color:#9b8f7e;margin-left:4px;border:1px solid #ded2be;border-radius:4px;padding:0 3px;vertical-align:1px;font-weight:500}
+
+
+/* 3D 全屏 / 选中细环 / 细经络 */
+.m3d-fsbtn{position:absolute;top:10px;left:10px;z-index:3;font-size:11px;font-weight:600;color:#5c5040;background:rgba(255,252,246,.82);border:1px solid rgba(115,95,60,.16);border-radius:9px;padding:6px 9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(80,60,30,.08);line-height:1.2}
+.m3d-fsbtn:active{transform:scale(.97)}
+body.m3d-fs-lock{overflow:hidden!important}
+.m3d-root:fullscreen, .m3d-root.m3d-faux-fs{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;background:#f7f2e8;padding:10px 12px 8px}
+.m3d-root:fullscreen{width:100vw;height:100vh;height:100dvh}
+.m3d-root.m3d-faux-fs{position:fixed;inset:0;z-index:9999;width:100%;height:100vh;height:100dvh}
+.m3d-root:fullscreen .m3d-stage, .m3d-root.m3d-faux-fs .m3d-stage{flex:1 1 auto;height:auto;min-height:0;width:100%}
+.m3d-root:fullscreen .m3d-top, .m3d-root:fullscreen .m3d-filters, .m3d-root:fullscreen .m3d-info, .m3d-root:fullscreen .m3d-note,
+.m3d-root.m3d-faux-fs .m3d-top, .m3d-root.m3d-faux-fs .m3d-filters, .m3d-root.m3d-faux-fs .m3d-info, .m3d-root.m3d-faux-fs .m3d-note{flex:none}
+.m3d-root:fullscreen .m3d-info, .m3d-root.m3d-faux-fs .m3d-info{max-height:24vh;overflow-y:auto;overscroll-behavior:contain}
+.m3d-root:fullscreen .m3d-note, .m3d-root.m3d-faux-fs .m3d-note{margin-top:5px}
+@media (max-height:560px){
+  .m3d-root:fullscreen .m3d-note, .m3d-root.m3d-faux-fs .m3d-note{display:none}
+  .m3d-root:fullscreen .m3d-info, .m3d-root.m3d-faux-fs .m3d-info{max-height:20vh}
+}
+
+
+/* 全屏时把模型放到最大：信息卡只在选中时浮在底部，不占布局 */
+.m3d-root:fullscreen{position:relative}
+.m3d-root:fullscreen .m3d-legend, .m3d-root.m3d-faux-fs .m3d-legend,
+.m3d-root:fullscreen .m3d-corner, .m3d-root.m3d-faux-fs .m3d-corner,
+.m3d-root:fullscreen .m3d-note, .m3d-root.m3d-faux-fs .m3d-note{display:none}
+.m3d-root:fullscreen .m3d-info, .m3d-root.m3d-faux-fs .m3d-info{display:none;position:absolute;left:14px;right:14px;bottom:62px;z-index:8;margin:0;max-height:34vh;overflow-y:auto;overscroll-behavior:contain}
+.m3d-root:fullscreen.m3d-has-sel .m3d-info, .m3d-root.m3d-faux-fs.m3d-has-sel .m3d-info{display:block}
+.m3d-root:fullscreen .m3d-filters, .m3d-root.m3d-faux-fs .m3d-filters{margin:0;padding:8px 2px 2px;flex:none}
+.m3d-root:fullscreen .m3d-top, .m3d-root.m3d-faux-fs .m3d-top{margin-bottom:4px}
+@media (max-height:560px){
+  .m3d-root:fullscreen .m3d-info, .m3d-root.m3d-faux-fs .m3d-info{max-height:44vh;bottom:55px;left:10px;right:10px}
+}
+
+.m3d-root.m3d-faux-fs{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;margin:0;max-width:none}
+
+
+/* 3D 穴位信息：取穴法（观穴 GuanXue · MIT） */
+.m3d-loc{margin-top:9px;padding:9px 11px;border-radius:11px;background:#fbf7ee;border:1px solid #e9ddc8}
+.m3d-loc-head{font-size:11.5px;font-weight:700;color:#5b4a33;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.m3d-loc-head span{font-size:9px;font-weight:500;color:#9a8a72;white-space:nowrap}
+.m3d-loc-row{display:flex;gap:7px;font-size:11.5px;line-height:1.7;margin:3px 0;color:#4f4537}
+.m3d-loc-row b{flex:none;color:#8a6a45;font-weight:600;min-width:5.3em}
+.m3d-loc-renji{background:#f8efe0;border-radius:8px;padding:5px 7px;margin:6px -3px}
+.m3d-loc-warn{font-size:11px;line-height:1.6;color:#9b3d2e;background:#fbebe3;border-radius:7px;padding:4px 7px;margin-top:5px}
+.m3d-sym{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.m3d-sym b{width:100%;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:1px}
+.m3d-sym span{font-size:10.5px;background:#f3ede0;border:1px solid #e6dac4;border-radius:6px;padding:1px 6px;color:#5f5545}
+
+.m3d-sel{position:relative}
+.m3d-info-close{display:none;position:absolute;right:9px;top:8px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:#6b5f4e;font-size:18px;line-height:26px;text-align:center;z-index:2}
+.m3d-root:fullscreen .m3d-info-close, .m3d-root.m3d-faux-fs .m3d-info-close{display:block}
+.m3d-root:fullscreen .m3d-sel-dot, .m3d-root.m3d-faux-fs .m3d-sel-dot{display:none}
+
+
+/* 3D 旋转 / 移动 切换 */
+.m3d-modebtns{position:absolute;top:46px;left:10px;z-index:3;display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(255,252,246,.82);border:1px solid rgba(115,95,60,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(80,60,30,.08)}
+.m3d-modebtns button{font-size:11px;font-weight:600;color:#6b5f4e;padding:4px 8px;border-radius:7px;line-height:1.2}
+.m3d-modebtns button.on{background:#253238;color:#f5e8d0}
